@@ -283,3 +283,14 @@ body.editando .leyenda { display: none; }
 .avanzado summary { cursor: pointer; color: var(--azul-2); }
 .pestanas button { font-size: 0.8rem; padding-left: 2px; padding-right: 2px; }
 .pieza-fila .sel-zona { display: block; margin-top: 3px; font-size: 0.74rem; padding: 3px; border: 1px solid var(--borde); border-radius: 6px; background: #fff; max-width: 100%; }
+.mayus { text-transform: uppercase; }
+.pendientes { background: #fff8e6; border: 1px solid #f5d38a; border-radius: var(--radio); padding: 8px 10px; font-size: 0.82rem; margin-bottom: 10px; }
+.pendientes strong { color: #9a6700; }
+.pendientes ul { margin: 4px 0 0; padding-left: 18px; }
+.pendientes li.falta { color: #b71c1c; font-weight: 600; }
+.pendientes.ok { background: #e9f7ef; border-color: #a9dfbf; }
+.pendientes.ok strong { color: var(--verde); }
+@media (max-width: 380px), (max-height: 680px) {
+  .leyenda { font-size: 0.6rem; padding: 3px 6px; top: 34px; }
+  .leyenda i { width: 8px; height: 8px; }
+}

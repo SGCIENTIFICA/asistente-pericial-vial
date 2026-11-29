@@ -782,6 +782,76 @@ function crearBici() {
 }
 
 // ---------------------------------------------------------------------------
+// CAMIÓN RÍGIDO con caja carrozada, sin acoplado (largo 8 m · ancho 2,5 m · alto 3,6 m)
+// Cabina frontal (sobre el motor), ruedas traseras duales.
+// ---------------------------------------------------------------------------
+function crearCamion() {
+  const g = new THREE.Group();
+  g.name = 'camion';
+  const add = (n, geo, m) => g.add(malla(n, geo, m));
+  const par = (base, geoIzq, m) => { add(`${base}_izq`, geoIzq, m); add(`${base}_der`, espejo(geoIzq), m); };
+  const F = 4.0, R = -3.95, XL = 1.25;
+  const RU = { r: 0.5, ancho: 0.28, x: 1.0, y: 0.5, zDel: 2.95, zTras: -2.3 };
+  const A = 0.62;
+  const cabina = mat('pintura_camion', 0xd9dde1, { metalness: 0.3, roughness: 0.5 });
+  const metal = mat('metal', 0x8e989f, { metalness: 0.7, roughness: 0.35 });
+  const zCab = 2.1; // fin de la cabina
+
+  add('_estructura', caja(2 * XL - 0.2, 1.9, F - zCab - 0.1, 0, 1.85, (F + zCab) / 2), MAT.estructura);
+  add('_estructura_caja', caja(2 * XL - 0.1, 2.5, zCab - R - 0.2, 0, 2.28, (zCab + R) / 2 - 0.05), MAT.estructura);
+
+  // Frente de la cabina
+  add('paragolpes_del', caja(2 * XL + 0.04, 0.4, 0.2, 0, 0.75, F + 0.04), metal);
+  add('frente', perfilX([[F, 0.95], [F + 0.02, 1.78], [F - 0.04, 1.8], [F - 0.06, 0.95]], 0, 2 * XL - 0.02), cabina);
+  add('parrilla', caja(1.4, 0.45, 0.04, 0, 1.4, F + 0.03), MAT.estructura);
+  add('optica_del_izq', caja(0.36, 0.16, 0.05, XL - 0.3, 1.05, F + 0.03), MAT.opticaDel);
+  add('optica_del_der', caja(0.36, 0.16, 0.05, -(XL - 0.3), 1.05, F + 0.03), MAT.opticaDel);
+  add('parabrisas', prisma([[XL - 0.06, 1.84, F - 0.02], [-(XL - 0.06), 1.84, F - 0.02], [-(XL - 0.1), 2.72, F - 0.16], [XL - 0.1, 2.72, F - 0.16]], 0.03), MAT.vidrio);
+  add('techo_cabina', perfilX([[F - 0.16, 2.74], [zCab, 2.8], [zCab, 2.95], [F - 0.3, 2.92]], 0, 2 * XL - 0.06), cabina);
+  add('_patente_del', caja(0.4, 0.11, 0.015, 0, 0.75, F + 0.145), MAT.patente);
+
+  // Laterales de la cabina
+  // Pasarruedas: solo la parte del arco que queda por encima del piso de la cabina (y = 0,95)
+  const aIni = Math.PI - Math.asin((0.95 - RU.y) / A), aFin = Math.asin((0.95 - RU.y) / A);
+  par('lateral_cabina', perfilX([[F - 0.04, 0.95], [F - 0.14, 2.74], [zCab, 2.8], [zCab, 0.95],
+    ...arco(RU.zDel, RU.y, A, aIni, aFin)], XL, 0.05), cabina);
+  par('puerta', perfilX([[3.62, 1.15], [2.35, 1.15], [2.35, 2.0], [3.62, 2.0]], XL + 0.035, 0.03), cabina);
+  par('ventanilla', perfilX([[3.58, 2.05], [2.38, 2.05], [2.38, 2.66], [3.4, 2.66]], XL + 0.035, 0.02, 0.003), MAT.vidrio);
+  par('estribo', caja(0.14, 0.12, 0.7, XL + 0.02, 0.68, 2.95 - 0.95), MAT.plastico);
+  const espejoCam = unir(tubo([XL, 2.4, F - 0.25], [XL + 0.28, 2.4, F - 0.1], 0.025), caja(0.08, 0.5, 0.24, XL + 0.3, 2.2, F - 0.1));
+  par('espejo', espejoCam, MAT.plastico);
+
+  // Chasis, tanque y protecciones
+  add('chasis', unir(caja(0.12, 0.25, 7.6, 0.45, 0.82, 0.05), caja(0.12, 0.25, 7.6, -0.45, 0.82, 0.05)), metal);
+  const tanque = new THREE.CylinderGeometry(0.28, 0.28, 1.0, 14);
+  tanque.rotateX(Math.PI / 2);
+  tanque.translate(XL - 0.33, 0.7, 1.05);
+  add('tanque_combustible', tanque, metal);
+  const defensa = (z0, z1) => unir(caja(0.05, 0.08, z0 - z1, XL - 0.05, 0.55, (z0 + z1) / 2), caja(0.05, 0.08, z0 - z1, XL - 0.05, 0.82, (z0 + z1) / 2));
+  add('defensa_lateral_izq', defensa(0.45, -1.6), metal);
+  add('defensa_lateral_der', espejo(defensa(2.2, -1.6)), metal);
+
+  // Caja de carga
+  const lateralCaja = perfilX([[zCab - 0.08, 1.02], [zCab - 0.08, 3.6], [R, 3.6], [R, 1.02]], XL, 0.05);
+  add('caja_lateral_izq', lateralCaja, MAT.chapa);
+  add('caja_lateral_der', espejo(lateralCaja), MAT.chapa);
+  add('techo_caja', caja(2 * XL - 0.04, 0.06, zCab - 0.08 - R, 0, 3.6, (zCab - 0.08 + R) / 2), MAT.chapa);
+  add('frente_caja', caja(2 * XL - 0.04, 0.78, 0.05, 0, 3.2, zCab - 0.1), MAT.chapa);
+  const hoja = (x) => caja(XL - 0.03, 2.5, 0.05, x, 2.3, R - 0.03);
+  add('puerta_caja_izq', hoja((XL - 0.03) / 2 + 0.01), MAT.chapa);
+  add('puerta_caja_der', hoja(-((XL - 0.03) / 2 + 0.01)), MAT.chapa);
+
+  // Cola: barra antiempotramiento y ópticas
+  add('paragolpes_tras', unir(caja(2 * XL - 0.2, 0.14, 0.12, 0, 0.52, R - 0.08), caja(0.08, 0.4, 0.08, 0.6, 0.75, R - 0.05), caja(0.08, 0.4, 0.08, -0.6, 0.75, R - 0.05)), metal);
+  add('optica_tras_izq', caja(0.3, 0.14, 0.05, XL - 0.25, 0.9, R - 0.06), MAT.opticaTras);
+  add('optica_tras_der', caja(0.3, 0.14, 0.05, -(XL - 0.25), 0.9, R - 0.06), MAT.opticaTras);
+  add('_patente_tras', caja(0.4, 0.11, 0.015, 0, 0.92, R - 0.065), MAT.patente);
+
+  ruedasAuto(g, RU, true);
+  return g;
+}
+
+// ---------------------------------------------------------------------------
 // Exportación
 // ---------------------------------------------------------------------------
 async function exportar(objeto, archivo) {
@@ -813,6 +883,7 @@ const MODELOS = {
   furgoneta: () => crearFurgon('furgoneta'),
   utilitario: () => crearFurgon('utilitario'),
   colectivo: crearColectivo,
+  camion: crearCamion,
   moto: crearMoto,
   moto110: crearMoto110,
   bici: crearBici,

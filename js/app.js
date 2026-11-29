@@ -9,6 +9,7 @@ import { ILU_DANOS, ILU_EVIDENCIAS, ILU_MAGNITUD } from './data/ilustraciones.js
 import { ZONAS, SECTORES, sectorDesdePunto, sentidoSugerido, sugerenciasVehiculo, analizarHecho } from './reglas.js';
 import { generarActa, describirDano, etiquetaSector } from './acta.js';
 import { diagramaVehiculo, lineasResumen } from './cotejo.js';
+import { pendientes, textoPendientes } from './pendientes.js';
 import {
   cargarHecho, guardarHecho, hechoVacio, vehiculoVacio,
   leerHistorial, guardarEnHistorial, borrarDelHistorial, validarHecho,
@@ -58,8 +59,8 @@ async function cargarModelo() {
   aviso.textContent = 'Cargando modelo…';
   aviso.classList.remove('oculto');
   try {
-    await visor.cargar(def().modelo, def().piezas);
-    if (n !== cargaActual) return; // se cambió de vehículo mientras cargaba
+    const cargado = await visor.cargar(def().modelo, def().piezas);
+    if (!cargado || n !== cargaActual) return; // se cambió de vehículo mientras cargaba
     aviso.classList.add('oculto');
   } catch (e) {
     console.error(e);
@@ -419,21 +420,23 @@ function renderVehiculo() {
 }
 
 $('#selTipo').addEventListener('change', (e) => {
-  if (veh().danos.length && !confirm('Cambiar el tipo de vehículo borra los daños registrados en esta Área. ¿Continuar?')) {
+  const nuevoCat = VEHICULOS[e.target.value].piezas;
+  const perdidos = veh().danos.filter((d) => !nuevoCat[d.pieza]);
+  if (perdidos.length && !confirm(`El nuevo tipo de vehículo no tiene ${perdidos.length === veh().danos.length ? 'las piezas' : 'algunas piezas'} con daños registrados: se borrarán ${perdidos.length} daño(s). ¿Continuar?`)) {
     e.target.value = veh().tipo;
     return;
   }
   veh().tipo = e.target.value;
-  veh().danos = [];
+  veh().danos = veh().danos.filter((d) => nuevoCat[d.pieza]);
   guardar();
   cerrarPieza();
   renderTodo();
   cargarModelo();
 });
 document.querySelectorAll('[data-dato]').forEach((i) => i.addEventListener('input', () => {
-  let val = i.value;
-  if (i.dataset.dato === 'patente') { val = val.toUpperCase(); i.value = val; }
-  veh().datos[i.dataset.dato] = val.trim();
+  let val = i.value.trim();
+  if (i.dataset.dato === 'patente') val = val.toUpperCase();
+  veh().datos[i.dataset.dato] = val;
   guardar();
   renderVehiculos();
 }));
@@ -505,6 +508,17 @@ function renderActa() {
   $('#chkTipo').checked = !!hecho.prefs.incluirTipo;
   const { texto, sugerencias } = generarActa(hecho);
   $('#textoActa').textContent = texto;
+
+  // Control antes de exportar
+  const lista = pendientes(hecho);
+  const cp = $('#pendientesActa');
+  cp.classList.remove('oculto');
+  cp.classList.toggle('ok', !lista.length);
+  cp.replaceChildren(el('strong', {}, lista.length ? `✅ Control antes de exportar (${lista.length})` : '✅ Control antes de exportar: sin pendientes'));
+  if (lista.length) {
+    cp.append(el('ul', {}, ...lista.map((p) => el('li', { className: p.nivel }, `${p.nivel === 'falta' ? 'Falta: ' : ''}${p.texto}`))));
+  }
+
   const caja = $('#sugerenciasActa');
   if (!sugerencias.length) return caja.classList.add('oculto');
   caja.classList.remove('oculto');
@@ -568,6 +582,8 @@ $('#btnExportarTxt').addEventListener('click', () => {
   const { texto, sugerencias } = generarActa(hecho);
   let contenido = texto;
   if (sugerencias.length) contenido += `\n\n---\nSUGERENCIAS DE LA APP (NO TRANSCRIBIR, SOLO REFERENCIA):\n${sugerencias.map((s) => `- ${s}`).join('\n')}`;
+  const lista = pendientes(hecho);
+  if (lista.length) contenido += `\n\n---\nRECORDATORIOS / PENDIENTES (NO TRANSCRIBIR):\n${textoPendientes(lista)}`;
   entregarArchivo(contenido.replace(/\n/g, '\r\n'), nombreArchivo('txt'), 'text/plain');
 });
 $('#btnExportarJson').addEventListener('click', () => {
@@ -616,7 +632,9 @@ function renderHistorial() {
     abrir.disabled = actual;
     abrir.addEventListener('click', () => {
       if (!confirm(`¿Abrir el hecho ${h.numeroActa || 'sin número'}? El actual se guarda en el historial.`)) return;
-      abrirHecho(validarHecho(JSON.parse(JSON.stringify(h.hecho))));
+      const copia = validarHecho(JSON.parse(JSON.stringify(h.hecho)));
+      if (!copia) return toast('Ese hecho del historial está dañado y no se puede abrir');
+      abrirHecho(copia);
       $('#modalHechos').close();
       toast('Hecho abierto');
     });
@@ -653,6 +671,7 @@ $('#btnNuevoHecho').addEventListener('click', () => {
 // ---------------------------------------------------------------------------
 function abrirModal({ titulo, definicion, consejo, svg, extra, confirmar = false }) {
   const dlg = $('#modalRef');
+  if (dlg.open) dlg.close();
   $('#refTitulo').textContent = titulo;
   $('#refDefinicion').textContent = definicion || '';
   $('#refConsejo').textContent = consejo ? `💡 ${consejo}` : '';

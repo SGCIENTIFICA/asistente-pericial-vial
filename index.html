@@ -118,7 +118,7 @@
         <div class="grid-2">
           <label class="campo">Marca <input type="text" data-dato="marca"></label>
           <label class="campo">Modelo <input type="text" data-dato="modelo"></label>
-          <label class="campo">Patente <input type="text" data-dato="patente" autocapitalize="characters"></label>
+          <label class="campo">Patente <input type="text" data-dato="patente" autocapitalize="characters" class="mayus"></label>
           <label class="campo">Color <input type="text" data-dato="color"></label>
         </div>
 
@@ -160,6 +160,7 @@
           <button type="button" class="btn-sec" id="btnCompartir">↗ Compartir</button>
           <button type="button" class="btn-sec" id="btnPdf">🖨 PDF</button>
         </div>
+        <div id="pendientesActa" class="pendientes oculto"></div>
         <pre id="textoActa" class="acta"></pre>
         <div id="sugerenciasActa" class="sugerencias oculto"></div>
         <p class="nota legal">Herramienta de apoyo. No reemplaza el criterio del perito: las sugerencias son hipótesis a verificar.</p>
@@ -188,7 +189,7 @@
     <form method="dialog">
       <h3>📁 Hechos</h3>
       <label class="campo">N° de Acta A.R.A. de este hecho
-        <input type="text" id="inNumeroActa" placeholder="Ej.: 4408-00001-2025" inputmode="numeric">
+        <input type="text" id="inNumeroActa" placeholder="Ej.: 4408-00001-2025" autocomplete="off">
       </label>
       <div class="acciones col">
         <button type="button" class="btn-pri" id="btnExportarTxt">📄 Exportar texto (.txt) para PC / WhatsApp</button>

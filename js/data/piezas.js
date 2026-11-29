@@ -176,6 +176,38 @@ export const PIEZAS_COLECTIVO = {
   rueda_tras_der: p('Rueda trasera derecha (dual)', 'lateral_der', 'rueda'),
 };
 
+/** Camión rígido con caja carrozada (sin acoplado). */
+export const PIEZAS_CAMION = {
+  paragolpes_del: p('Paragolpes delantero', 'frontal', 'chapa'),
+  frente: p('Frente de cabina', 'frontal', 'chapa'),
+  parrilla: p('Parrilla', 'frontal', 'plastico'),
+  optica_del_izq: p('Óptica delantera izquierda', 'frontal', 'optica'),
+  optica_del_der: p('Óptica delantera derecha', 'frontal', 'optica'),
+  parabrisas: p('Parabrisas', 'frontal', 'vidrio_laminado'),
+  techo_cabina: p('Techo de cabina', 'superior', 'chapa'),
+  ...lado2('lateral_cabina', 'Lateral de cabina', 'chapa'),
+  ...lado2('puerta', 'Puerta de cabina', 'chapa', 'a'),
+  ...lado2('ventanilla', 'Ventanilla de puerta', 'vidrio_templado', 'a'),
+  ...lado2('estribo', 'Estribo', 'chapa'),
+  ...lado2('espejo', 'Espejo retrovisor', 'espejo'),
+  chasis: p('Chasis (largueros)', 'auto', 'mecanico'),
+  tanque_combustible: p('Tanque de combustible', 'lateral_izq', 'chapa'),
+  defensa_lateral_izq: p('Defensa lateral izquierda', 'lateral_izq', 'mecanico'),
+  defensa_lateral_der: p('Defensa lateral derecha', 'lateral_der', 'mecanico'),
+  caja_lateral_izq: p('Lateral izquierdo de caja', 'lateral_izq', 'chapa'),
+  caja_lateral_der: p('Lateral derecho de caja', 'lateral_der', 'chapa'),
+  techo_caja: p('Techo de caja', 'superior', 'chapa'),
+  frente_caja: p('Frente de caja (sobre cabina)', 'frontal', 'chapa'),
+  puerta_caja_izq: p('Puerta de caja izquierda (hoja)', 'posterior', 'chapa'),
+  puerta_caja_der: p('Puerta de caja derecha (hoja)', 'posterior', 'chapa'),
+  paragolpes_tras: p('Paragolpes trasero (barra antiempotramiento)', 'posterior', 'mecanico'),
+  optica_tras_izq: p('Óptica trasera izquierda', 'posterior', 'optica'),
+  optica_tras_der: p('Óptica trasera derecha', 'posterior', 'optica'),
+  ...lado2('rueda_del', 'Rueda delantera', 'rueda', 'a'),
+  rueda_tras_izq: p('Rueda trasera izquierda (dual)', 'lateral_izq', 'rueda'),
+  rueda_tras_der: p('Rueda trasera derecha (dual)', 'lateral_der', 'rueda'),
+};
+
 /** Bicicleta. */
 export const PIEZAS_BICI = {
   cuadro: p('Cuadro', 'auto', 'mecanico'),

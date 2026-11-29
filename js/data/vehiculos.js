@@ -1,6 +1,6 @@
 import {
   PIEZAS_AUTO, PIEZAS_HATCH5, PIEZAS_HATCH3, PIEZAS_CAMIONETA, PIEZAS_FURGON,
-  PIEZAS_COLECTIVO, PIEZAS_MOTO, PIEZAS_MOTO110, PIEZAS_BICI,
+  PIEZAS_COLECTIVO, PIEZAS_CAMION, PIEZAS_MOTO, PIEZAS_MOTO110, PIEZAS_BICI,
 } from './piezas.js';
 
 // Tipos de vehículo. categoria: auto | pesado | moto | bici (define verificaciones y neumáticos).
@@ -14,6 +14,7 @@ export const VEHICULOS = {
   camioneta: v('Camioneta pick-up (doble cabina)', 'CAMIONETA PICK-UP DOBLE CABINA', '🛻', 'camioneta', PIEZAS_CAMIONETA, 'auto'),
   furgoneta: v('Furgoneta (tipo Kangoo / Partner / Qubo)', 'FURGONETA', '🚐', 'furgoneta', PIEZAS_FURGON, 'auto'),
   utilitario: v('Utilitario (tipo Trafic)', 'UTILITARIO TIPO FURGÓN', '🚐', 'utilitario', PIEZAS_FURGON, 'auto'),
+  camion: v('Camión rígido (sin acoplado)', 'CAMIÓN', '🚚', 'camion', PIEZAS_CAMION, 'pesado'),
   colectivo: v('Colectivo / ómnibus', 'ÓMNIBUS (COLECTIVO)', '🚌', 'colectivo', PIEZAS_COLECTIVO, 'pesado'),
   moto: v('Motocicleta (calle)', 'MOTOCICLETA', '🏍️', 'moto', PIEZAS_MOTO, 'moto'),
   moto110: v('Motocicleta 110 cc (tipo Wave / Blitz)', 'MOTOCICLETA 110 CC (CUADRO BAJO)', '🛵', 'moto110', PIEZAS_MOTO110, 'moto'),
@@ -31,6 +32,7 @@ export const VERIFICACIONES = [
   { id: 'sonoros', nombre: 'Elementos sonoros', opciones: ['funciona', 'no funciona'], cats: ['auto', 'pesado', 'moto'] },
   { id: 'cinturones', nombre: 'Cinturones de seguridad', opciones: ['funciona', 'no funciona'], cats: ['auto', 'pesado'] },
   { id: 'espejos', nombre: 'Espejos retrovisores', opciones: ['posee', 'no posee'], cats: ['auto', 'pesado', 'moto', 'bici'] },
+  { id: 'tacografo', nombre: 'Tacógrafo', opciones: ['posee', 'no posee'], cats: ['pesado'] },
   { id: 'casco', nombre: 'Casco del conductor', opciones: ['posee', 'no posee'], cats: ['moto', 'bici'] },
   { id: 'luz_del', nombre: 'Luz y reflectivo delantero', opciones: ['posee', 'no posee'], cats: ['bici'] },
   { id: 'luz_tras', nombre: 'Luz roja y reflectivo trasero', opciones: ['posee', 'no posee'], cats: ['bici'] },

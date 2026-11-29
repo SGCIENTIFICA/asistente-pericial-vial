@@ -12,7 +12,7 @@ Ayuda memoria para peritos de Policía Científica que deben relevar un hecho de
 
 | Función | Detalle |
 |---|---|
-| Visor 3D | Modelos low-poly (`.glb`, 110–185 KB cada uno): sedán, hatchback 3 y 5 puertas, camioneta pick-up doble cabina, furgoneta (tipo Kangoo/Partner/Qubo), utilitario (tipo Trafic), colectivo, motocicleta de calle, moto 110 cc (tipo Wave/Blitz) y bicicleta. En las piezas centrales de la moto (tanque, motor, horquilla…) la zona se deduce de la cara tocada. Girar no selecciona piezas: solo el toque. Se pueden tocar **varias piezas** y registrar el daño una sola vez. Colores: rojo = seleccionada, naranja = impacto principal, amarillo = otros daños. |
+| Visor 3D | Modelos low-poly (`.glb`, 110–185 KB cada uno): sedán, hatchback 3 y 5 puertas, camioneta pick-up doble cabina, furgoneta (tipo Kangoo/Partner/Qubo), utilitario (tipo Trafic), colectivo, camión rígido sin acoplado, motocicleta de calle, moto 110 cc (tipo Wave/Blitz) y bicicleta. En las piezas centrales de la moto (tanque, motor, horquilla…) la zona se deduce de la cara tocada. Girar no selecciona piezas: solo el toque. Se pueden tocar **varias piezas** y registrar el daño una sola vez. Colores: rojo = seleccionada, naranja = impacto principal, amarillo = otros daños. |
 | Diccionario visual | Ilustración técnica propia (SVG) para cada tipo de daño y cada evidencia del Factor Ambiental, más una guía orientativa de magnitud (leve / moderada / grave). |
 | Cotejo | Diagrama de zonas dañadas de cada vehículo, compatibilidad de alturas y tipo de colisión con la clasificación del Instructivo (López-Muñiz Goñi): topetazo, alcance, embestida, raspado. |
 | Hechos | N° de acta, historial en el teléfono, exportación a `.txt` (PC / WhatsApp) y respaldo `.json`. |
@@ -21,7 +21,7 @@ Ayuda memoria para peritos de Policía Científica que deben relevar un hecho de
 | Varios vehículos | Un hecho con Área A, B, C… |
 | Factor Ambiental | Las 24 evidencias del A.R.A., con su definición e ilustración. |
 | Factor Vehicular | Recordatorio de VTV, RTO, sistemas (frenos, dirección, etc.) y estado de neumáticos, adaptado a cada tipo. Bicicleta: requisitos del art. 40 bis de la Ley 24.449 (luces, reflectivos, timbre, frenos, espejos, casco). |
-| Acta | Texto en mayúsculas (opcional), botones Copiar, Compartir y PDF. |
+| Acta | Texto en mayúsculas (opcional), botones Copiar, Compartir y PDF. **Control antes de exportar**: lista de faltantes y recordatorios (impacto principal, alturas, VTV, tacógrafo, lámparas, evidencias…) que también sale en el .txt. |
 | Sugerencias | Motor de reglas: unidad embistente o embestida, impacto angular, colisión por alcance, perpendicular, frontal, roce lateral, posible vuelco. |
 | Sin internet | PWA instalable. Los datos quedan **solo en el teléfono**. |
 

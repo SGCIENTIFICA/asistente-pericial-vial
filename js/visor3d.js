@@ -86,17 +86,20 @@ export class Visor3D {
   }
 
   async cargar(url, catalogo) {
-    this.catalogo = catalogo;
-    if (this.modelo) this.scene.remove(this.modelo);
+    const pedido = (this.pedido = (this.pedido || 0) + 1);
     let base = this.cache.get(url);
     if (!base) {
       const gltf = await new GLTFLoader().loadAsync(url);
+      if (pedido !== this.pedido) return false; // se pidió otro vehículo mientras cargaba
       base = gltf.scene;
       base.traverse((o) => {
         if (o.isMesh) o.userData.materialOriginal = o.material;
       });
       this.cache.set(url, base);
     }
+    if (pedido !== this.pedido) return false;
+    if (this.modelo) this.scene.remove(this.modelo);
+    this.catalogo = catalogo;
     this.modelo = base;
     this.scene.add(base);
     this.limites = new THREE.Box3().setFromObject(base);
@@ -109,10 +112,12 @@ export class Visor3D {
     this.flecha.scale.setScalar(this.escala);
     this.piso.scale.setScalar(Math.max(this.escala, 0.5));
     this.flecha.position.z = this.limites.max.z + 0.45 * this.escala;
+    this.geoMarcador?.dispose();
     this.geoMarcador = new THREE.SphereGeometry(0.045 * Math.max(this.escala, 0.6), 12, 8);
     this.vista(this.ultimaVista || '3/4');
     this.seleccionar([]);
     this.marcarDanadas(new Map());
+    return true;
   }
 
   vista(nombre) {
@@ -167,19 +172,28 @@ export class Visor3D {
 
   #escucharToques() {
     const el = this.renderer.domElement;
+    const activos = new Set();
     let inicio = null;
+    let multitoque = false;
     el.addEventListener('pointerdown', (e) => {
+      activos.add(e.pointerId);
+      if (activos.size > 1) multitoque = true; // pellizco / zoom con dos dedos
       inicio = { x: e.clientX, y: e.clientY, t: performance.now() };
     });
-    el.addEventListener('pointerup', (e) => {
-      if (!inicio) return;
-      const mov = Math.hypot(e.clientX - inicio.x, e.clientY - inicio.y);
-      const dur = performance.now() - inicio.t;
-      inicio = null;
+    const fin = (e, cancelado) => {
+      activos.delete(e.pointerId);
+      const era = inicio;
+      const habiaMulti = multitoque;
+      if (activos.size === 0) { inicio = null; multitoque = false; }
+      if (cancelado || !era || habiaMulti) return;
+      const mov = Math.hypot(e.clientX - era.x, e.clientY - era.y);
+      const dur = performance.now() - era.t;
       // Solo es "toque" si casi no se movió: así girar el vehículo no selecciona piezas
       if (mov > 8 || dur > 600) return;
       this.#elegir(e);
-    });
+    };
+    el.addEventListener('pointerup', (e) => fin(e, false));
+    el.addEventListener('pointercancel', (e) => fin(e, true));
   }
 
   #elegir(e) {

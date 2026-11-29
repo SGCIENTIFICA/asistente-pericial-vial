@@ -1,6 +1,28 @@
 // Guarda el hecho en curso en el propio teléfono (no se envía a ningún servidor).
 
+import { VEHICULOS } from './data/vehiculos.js';
+
 const CLAVE = 'apv.hecho.v1';
+
+/** Corrige datos incompletos o de versiones anteriores para que la app no falle. */
+function normalizar(h) {
+  h.prefs = { mayusculas: true, refAuto: true, ...h.prefs };
+  h.id ??= nuevoId();
+  h.numeroActa ??= '';
+  h.evidencias ??= {};
+  h.evidenciasObs ??= '';
+  for (const v of h.vehiculos) {
+    if (!VEHICULOS[v.tipo]) v.tipo = 'sedan';
+    v.datos ??= {};
+    v.verif ??= {};
+    v.neumaticos ??= {};
+    v.danos = Array.isArray(v.danos) ? v.danos.filter((d) => d && Array.isArray(d.tipos) && ORIGENES_VALIDOS.has(d.origen)) : [];
+    v.danos.forEach((d) => { d.sentidos ??= []; });
+  }
+  if (!(h.activo >= 0 && h.activo < h.vehiculos.length)) h.activo = 0;
+  return h;
+}
+const ORIGENES_VALIDOS = new Set(['principal', 'secundario', 'inducido', 'remocion', 'acarreo', 'preexistente']);
 const CLAVE_HIST = 'apv.historial.v1';
 const nuevoId = () => crypto.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 
@@ -28,10 +50,7 @@ export function cargarHecho() {
     if (crudo) {
       const h = JSON.parse(crudo);
       if (h?.version === 1 && Array.isArray(h.vehiculos) && h.vehiculos.length) {
-        h.prefs = { mayusculas: true, refAuto: true, ...h.prefs };
-        h.id ??= nuevoId();
-        h.numeroActa ??= '';
-        return h;
+        return normalizar(h);
       }
     }
   } catch { /* almacenamiento no disponible o dañado: se empieza de cero */ }
@@ -87,9 +106,6 @@ export function borrarDelHistorial(id) {
 /** Valida un hecho importado desde un archivo de respaldo. */
 export function validarHecho(h) {
   if (h?.version !== 1 || !Array.isArray(h.vehiculos) || !h.vehiculos.length) return null;
-  h.prefs = { mayusculas: true, refAuto: true, ...h.prefs };
-  h.id ??= nuevoId();
-  h.evidencias ??= {};
   h.activo = 0;
-  return h;
+  return normalizar(h);
 }
