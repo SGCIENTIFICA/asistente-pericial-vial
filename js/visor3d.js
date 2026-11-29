@@ -46,6 +46,7 @@ export class Visor3D {
     );
     piso.rotation.x = -Math.PI / 2;
     piso.position.y = -0.001;
+    this.piso = piso;
     this.scene.add(piso);
     this.flecha = this.#flechaFrente();
     this.scene.add(this.flecha);
@@ -106,6 +107,7 @@ export class Visor3D {
     this.controls.minDistance = 3 * this.escala;
     this.controls.maxDistance = 14 * this.escala;
     this.flecha.scale.setScalar(this.escala);
+    this.piso.scale.setScalar(Math.max(this.escala, 0.5));
     this.flecha.position.z = this.limites.max.z + 0.45 * this.escala;
     this.geoMarcador = new THREE.SphereGeometry(0.045 * Math.max(this.escala, 0.6), 12, 8);
     this.vista(this.ultimaVista || '3/4');
@@ -194,7 +196,12 @@ export class Visor3D {
       const pieza = piezaDeObjeto(h.object, this.catalogo);
       if (pieza) {
         // Normal de la cara tocada en coordenadas del mundo (para piezas de zona 'auto')
-        const normal = h.face ? h.face.normal.clone().transformDirection(h.object.matrixWorld) : null;
+        let normal = h.face ? h.face.normal.clone().transformDirection(h.object.matrixWorld) : null;
+        // En piezas finas (caños, uniones) la cara tocada puede no mirar a la cámara:
+        // en ese caso se usa la dirección desde la que mira el perito.
+        const haciaCamara = ray.ray.direction.clone().negate();
+        if (normal && normal.dot(haciaCamara) < 0) normal.negate();
+        if (!normal || normal.dot(haciaCamara) < 0.5) normal = haciaCamara;
         this.onPieza?.({ id: pieza.name, punto: h.point.clone(), normal });
         return;
       }

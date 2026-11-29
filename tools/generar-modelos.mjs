@@ -523,6 +523,265 @@ function crearMoto() {
 }
 
 // ---------------------------------------------------------------------------
+// FURGONES: furgoneta (tipo Kangoo / Partner / Qubo) y utilitario (tipo Trafic)
+// ---------------------------------------------------------------------------
+const CONFIG_FURGONES = {
+  // largo 4,3 m · alto 1,84 m · capot corto
+  furgoneta: { F: 2.15, R: -2.12, XL: 0.9, H: 1.84, capot: [2.12, 0.98, 1.32, 1.12], parabTop: 0.55,
+    rueda: { r: 0.32, ancho: 0.21, x: 0.77, zDel: 1.55, zTras: -1.42 }, arco: 0.39, puertaDel: [1.1, 0.15], corrediza: [0.03, -0.95] },
+  // largo 5,0 m · alto 1,98 m · frente casi plano
+  utilitario: { F: 2.52, R: -2.5, XL: 0.97, H: 1.98, capot: [2.5, 1.04, 2.0, 1.16], parabTop: 1.3,
+    rueda: { r: 0.34, ancho: 0.22, x: 0.84, zDel: 2.1, zTras: -1.75 }, arco: 0.41, puertaDel: [1.66, 0.82], corrediza: [0.7, -0.6] },
+};
+
+function crearFurgon(tipo) {
+  const c = CONFIG_FURGONES[tipo];
+  const { F, R, XL, H } = c;
+  const [zc0, yc0, zc1, yc1] = c.capot; // capot: frente (z,y) → base del parabrisas (z,y)
+  const RU = { ...c.rueda, y: c.rueda.r };
+  const g = new THREE.Group();
+  g.name = tipo;
+  const add = (n, geo, m) => g.add(malla(n, geo, m));
+  const par = (base, geoIzq, m) => { add(`${base}_izq`, geoIzq, m); add(`${base}_der`, espejo(geoIzq), m); };
+  const belt = yc1 + 0.03;
+  const yTecho = H - 0.05;
+
+  add('_estructura', perfilX([[F - 0.05, 0.42], [F - 0.05, yc0 - 0.04], [zc1, yc1 - 0.04], [R + 0.03, belt], [R + 0.03, 0.42]], 0, 1.2, 0), MAT.estructura);
+  add('_habitaculo', perfilX([[zc1 - 0.02, yc1], [c.parabTop, yTecho - 0.03], [R + 0.05, yTecho - 0.03], [R + 0.05, belt]], 0, 2 * XL - 0.16, 0), MAT.estructura);
+  add('_piso', caja(2 * XL - 0.3, 0.06, F - R - 0.2, 0, 0.36, (F + R) / 2), MAT.estructura);
+
+  // Frente
+  add('paragolpes_del', perfilX([[F - 0.18, 0.3], [F, 0.32], [F + 0.05, 0.48], [F + 0.02, 0.66], [F - 0.18, 0.67]], 0, 2 * XL + 0.02, 0.02), MAT.plastico);
+  add('parrilla', caja(0.9, 0.2, 0.06, 0, (0.67 + yc0) / 2, F - 0.04), MAT.estructura);
+  par('optica_del', prisma([[0.48, 0.72, F - 0.02], [XL - 0.04, 0.74, F - 0.07], [XL - 0.05, yc0 - 0.04, F - 0.1], [0.48, yc0 - 0.05, F - 0.05]].reverse(), 0.05), MAT.opticaDel);
+  add('capot', perfilX([[zc0, yc0], [zc1, yc1], [zc1, yc1 - 0.05], [zc0 - 0.02, yc0 - 0.04]], 0, 2 * XL - 0.08), MAT.chapa);
+  add('_patente_del', caja(0.4, 0.11, 0.015, 0, 0.5, F + 0.045), MAT.patente);
+  add('parabrisas', prisma([[XL - 0.06, yc1 + 0.02, zc1 - 0.02], [-(XL - 0.06), yc1 + 0.02, zc1 - 0.02], [-(XL - 0.14), yTecho - 0.04, c.parabTop], [XL - 0.14, yTecho - 0.04, c.parabTop]], 0.02), MAT.vidrio);
+  add('techo', perfilX([[c.parabTop, yTecho - 0.02], [R + 0.02, yTecho - 0.02], [R + 0.02, H], [c.parabTop + 0.05, H]], 0, 2 * XL - 0.1), MAT.chapa);
+
+  // Laterales: cabina
+  par('guardabarros_del', perfilX([[c.puertaDel[0] + 0.02, 0.42], [RU.zDel - c.arco, 0.42], ...arco(RU.zDel, RU.y, c.arco, Math.PI, 0),
+    [F - 0.05, 0.42], [F - 0.05, 0.67], [zc0, yc0], [zc1, yc1], [c.puertaDel[0] + 0.02, yc1]].filter(([z]) => z <= F), XL, 0.05), MAT.chapa);
+  const [pd0, pd1] = c.puertaDel;
+  const arcoEnPuerta = RU.zDel - c.arco < pd0; // en el utilitario la rueda delantera queda bajo la puerta
+  par('puerta_del', perfilX(arcoEnPuerta
+    ? [[pd0, RU.y + c.arco * 0.75], [pd0, belt], [pd1, belt], [pd1, 0.42], [RU.zDel - c.arco, 0.42], ...arco(RU.zDel, RU.y, c.arco, Math.PI, Math.PI * 0.6, 4)]
+    : [[pd0, 0.42], [pd1, 0.42], [pd1, belt], [pd0, belt - 0.02]], XL, 0.05), MAT.chapa);
+  const xH = (y) => XL - 0.02 - ((y - belt) * 0.06) / (yTecho - belt);
+  const P = (z, y) => [xH(y), y, z];
+  const lado = (n, pts, esp, m) => par(n, prisma(pts.map(([z, y]) => P(z, y)).reverse(), esp), m);
+  lado('parante_a', [[zc1, belt], [pd0 - 0.04, belt], [c.parabTop - 0.06, yTecho - 0.05], [c.parabTop, yTecho - 0.03]], 0.03, MAT.chapa);
+  lado('ventanilla_del', [[pd0 - 0.06, belt + 0.02], [pd1 + 0.04, belt + 0.02], [pd1 + 0.04, yTecho - 0.06], [c.parabTop - 0.08, yTecho - 0.06]], 0.015, MAT.vidrio);
+  lado('parante_b', [[pd1 + 0.02, belt], [pd1 - 0.1, belt], [pd1 - 0.1, yTecho - 0.04], [pd1 + 0.02, yTecho - 0.04]], 0.03, MAT.plastico);
+  par('espejo', unir(caja(0.16, 0.2, 0.08, XL + 0.12, belt + 0.1, pd0 - 0.05), caja(0.1, 0.04, 0.05, XL + 0.04, belt + 0.06, pd0 - 0.04)), MAT.plastico);
+
+  // Laterales: zona de carga (corrediza a la derecha, como en la mayoría de los modelos)
+  const [cz0, cz1] = c.corrediza;
+  const lateralTras = (z0) => perfilX([[z0, 0.42], [z0, yTecho], [R, yTecho], [R, 0.42], [RU.zTras - c.arco, 0.42], ...arco(RU.zTras, RU.y, c.arco, Math.PI, 0), [RU.zTras + c.arco, 0.42]], XL, 0.05);
+  add('lateral_trasero_izq', lateralTras(pd1 - 0.12), MAT.chapa);
+  add('lateral_trasero_der', espejo(lateralTras(cz1 - 0.02)), MAT.chapa);
+  add('puerta_corrediza', espejo(perfilX([[cz0, 0.42], [cz1, 0.42], [cz1, yTecho - 0.04], [cz0, yTecho - 0.04]], XL + 0.012, 0.05)), MAT.chapa);
+  add('parante_b_carga', espejo(perfilX([[pd1 - 0.12, 0.42], [cz0 + 0.01, 0.42], [cz0 + 0.01, yTecho], [pd1 - 0.12, yTecho]], XL, 0.05)), MAT.chapa);
+
+  // Cola: puertas traseras de doble hoja
+  const hoja = (x) => caja(XL - 0.04, yTecho - 0.62, 0.05, x, (yTecho + 0.62) / 2, R - 0.02);
+  add('puerta_trasera_izq', hoja((XL - 0.04) / 2 + 0.01), MAT.chapa);
+  add('puerta_trasera_der', hoja(-((XL - 0.04) / 2 + 0.01)), MAT.chapa);
+  par('optica_tras', prisma([[XL - 0.13, 0.75, R - 0.06], [XL - 0.13, 1.15, R - 0.06], [XL, 1.15, R - 0.03], [XL, 0.75, R - 0.03]].reverse(), 0.04), MAT.opticaTras);
+  add('paragolpes_tras', perfilX([[R + 0.15, 0.3], [R - 0.08, 0.32], [R - 0.12, 0.46], [R - 0.08, 0.62], [R + 0.15, 0.63]], 0, 2 * XL + 0.02, 0.02), MAT.plastico);
+  add('_patente_tras', caja(0.4, 0.11, 0.015, 0, 0.78, R - 0.055), MAT.patente);
+
+  ruedasAuto(g, RU);
+  return g;
+}
+
+/** Cuatro ruedas (grupo neumático + llanta) con los nombres estándar. */
+function ruedasAuto(g, RU, dual = false) {
+  const rueda = (nombre, x, z, doble) => {
+    const gr = new THREE.Group();
+    gr.name = nombre;
+    const ancho = doble ? RU.ancho * 2 + 0.03 : RU.ancho;
+    const cubierta = new THREE.CylinderGeometry(RU.r, RU.r, ancho, 20);
+    cubierta.rotateZ(Math.PI / 2);
+    const llanta = new THREE.CylinderGeometry(RU.r * 0.58, RU.r * 0.58, ancho + 0.01, 10);
+    llanta.rotateZ(Math.PI / 2);
+    gr.add(malla(`${nombre}__neumatico`, cubierta, MAT.neumatico));
+    gr.add(malla(`${nombre}__llanta`, llanta, MAT.llanta));
+    gr.position.set(x, RU.y, z);
+    g.add(gr);
+  };
+  rueda('rueda_del_izq', RU.x, RU.zDel);
+  rueda('rueda_del_der', -RU.x, RU.zDel);
+  const xT = dual ? RU.x - RU.ancho / 2 : RU.x;
+  rueda('rueda_tras_izq', xT, RU.zTras, dual);
+  rueda('rueda_tras_der', -xT, RU.zTras, dual);
+}
+
+// ---------------------------------------------------------------------------
+// COLECTIVO / ÓMNIBUS urbano (largo 12 m · ancho 2,5 m · alto 3,2 m)
+// Puertas sobre el lateral derecho, como en Argentina.
+// ---------------------------------------------------------------------------
+function crearColectivo() {
+  const g = new THREE.Group();
+  g.name = 'colectivo';
+  const add = (n, geo, m) => g.add(malla(n, geo, m));
+  const F = 6.0, R = -6.0, XL = 1.25, H = 3.15;
+  const RU = { r: 0.5, ancho: 0.28, x: 1.02, y: 0.5, zDel: 3.6, zTras: -2.4 };
+  const A = 0.7; // radio del pasarruedas
+  const pintura = mat('pintura_colectivo', 0xe8b923, { metalness: 0.3, roughness: 0.5 });
+
+  add('_estructura', caja(2 * XL - 0.2, H - 0.45, F - R - 0.1, 0, (H + 0.4) / 2, 0), MAT.estructura);
+
+  // Frente
+  add('paragolpes_del', caja(2 * XL + 0.04, 0.4, 0.16, 0, 0.55, F + 0.02), MAT.plastico);
+  add('frente', caja(2 * XL - 0.02, 0.7, 0.08, 0, 1.1, F - 0.02), pintura);
+  add('parabrisas', prisma([[XL - 0.04, 1.47, F - 0.02], [-(XL - 0.04), 1.47, F - 0.02], [-(XL - 0.04), 2.85, F - 0.12], [XL - 0.04, 2.85, F - 0.12]], 0.03), MAT.vidrio);
+  add('_cartel', caja(2 * XL - 0.3, 0.22, 0.04, 0, 2.98, F - 0.12), MAT.opticaDel);
+  add('optica_del_izq', caja(0.36, 0.16, 0.04, XL - 0.25, 0.9, F + 0.025), MAT.opticaDel);
+  add('optica_del_der', caja(0.36, 0.16, 0.04, -(XL - 0.25), 0.9, F + 0.025), MAT.opticaDel);
+  add('_patente_del', caja(0.4, 0.11, 0.015, 0, 0.55, F + 0.105), MAT.patente);
+  const brazo = unir(tubo([XL, 2.6, F - 0.2], [XL + 0.25, 2.55, F + 0.25], 0.025), caja(0.08, 0.4, 0.22, XL + 0.27, 2.3, F + 0.27));
+  add('espejo_izq', brazo, MAT.plastico);
+  add('espejo_der', espejo(brazo), MAT.plastico);
+
+  // Techo y cola
+  add('techo', caja(2 * XL - 0.04, 0.1, F - R - 0.04, 0, H - 0.05, 0), MAT.chapa);
+  add('panel_trasero', caja(2 * XL - 0.02, H - 0.5, 0.06, 0, (H + 0.5) / 2 - 0.05, R + 0.01), pintura);
+  add('luneta', caja(1.6, 0.6, 0.03, 0, 2.4, R - 0.03), MAT.vidrio);
+  add('optica_tras_izq', caja(0.25, 0.3, 0.04, XL - 0.2, 1.05, R - 0.04), MAT.opticaTras);
+  add('optica_tras_der', caja(0.25, 0.3, 0.04, -(XL - 0.2), 1.05, R - 0.04), MAT.opticaTras);
+  add('paragolpes_tras', caja(2 * XL + 0.04, 0.38, 0.16, 0, 0.55, R - 0.04), MAT.plastico);
+  add('_patente_tras', caja(0.4, 0.11, 0.015, 0, 0.82, R - 0.06), MAT.patente);
+
+  // Laterales (con pasarruedas) y ventanillas
+  const lateral = perfilX([[F - 0.04, 0.35], [F - 0.04, H - 0.1], [R + 0.04, H - 0.1], [R + 0.04, 0.35],
+    [RU.zTras - A, 0.35], ...arco(RU.zTras, 0.35, A, Math.PI, 0), [RU.zDel - A, 0.35], ...arco(RU.zDel, 0.35, A, Math.PI, 0)], XL, 0.05);
+  add('lateral_izq', lateral, pintura);
+  add('lateral_der', espejo(lateral), pintura);
+  const vidrio = (z0, z1) => perfilX([[z0, 1.5], [z1, 1.5], [z1, 2.75], [z0, 2.75]], XL + 0.04, 0.02, 0.003);
+  add('ventanillas_izq', vidrio(5.5, -5.6), MAT.vidrio);
+  add('ventanillas_der', espejo(unir(vidrio(4.75, 0.95), vidrio(-0.45, -5.6))), MAT.vidrio);
+  add('puerta_delantera', espejo(perfilX([[5.95, 0.4], [4.85, 0.4], [4.85, 2.85], [5.95, 2.85]], XL + 0.05, 0.03)), MAT.vidrio);
+  add('puerta_central', espejo(perfilX([[0.85, 0.4], [-0.35, 0.4], [-0.35, 2.85], [0.85, 2.85]], XL + 0.05, 0.03)), MAT.vidrio);
+
+  ruedasAuto(g, RU, true);
+  return g;
+}
+
+// ---------------------------------------------------------------------------
+// MOTO 110 cc tipo "cub" (Wave / Blitz / Biz): cuadro bajo, escudo y carenado
+// ---------------------------------------------------------------------------
+function crearMoto110() {
+  const m = new THREE.Group();
+  m.name = 'moto110';
+  const add = (n, geo, mt) => m.add(malla(n, geo, mt));
+  const pintura = mat('pintura_110', 0x1f5fa8, { metalness: 0.35, roughness: 0.45 });
+  const metal = mat('metal', 0x8e989f, { metalness: 0.7, roughness: 0.35 });
+  const R = { r: 0.28, ancho: 0.08, y: 0.28, zDel: 0.62, zTras: -0.62 };
+  const rueda = (nombre, z) => {
+    const g = new THREE.Group();
+    g.name = nombre;
+    const cubierta = new THREE.CylinderGeometry(R.r, R.r, R.ancho, 22);
+    cubierta.rotateZ(Math.PI / 2);
+    const llanta = new THREE.CylinderGeometry(R.r * 0.78, R.r * 0.78, R.ancho + 0.01, 12);
+    llanta.rotateZ(Math.PI / 2);
+    g.add(malla(`${nombre}__neumatico`, cubierta, MAT.neumatico));
+    g.add(malla(`${nombre}__llanta`, llanta, MAT.llanta));
+    g.position.set(0, R.y, z);
+    m.add(g);
+  };
+  rueda('rueda_del', R.zDel);
+  rueda('rueda_tras', R.zTras);
+
+  add('horquilla', unir(tubo([0.06, R.y, R.zDel], [0.06, 0.85, 0.44], 0.022), tubo([-0.06, R.y, R.zDel], [-0.06, 0.85, 0.44], 0.022)), metal);
+  add('guardabarros_del', arcoBanda(R.zDel, R.y, 0.3, 0.325, Math.PI * 0.2, Math.PI * 0.8, 0.11), pintura);
+  add('carenado_del', perfilX([[0.56, 0.9], [0.58, 1.0], [0.45, 1.08], [0.3, 1.05], [0.3, 0.9]], 0, 0.42, 0.02), pintura);
+  add('optica_del', caja(0.16, 0.08, 0.04, 0, 0.97, 0.58), MAT.opticaDel);
+  add('manubrio', unir(tubo([0.21, 1.0, 0.36], [0.33, 1.0, 0.36], 0.02), tubo([-0.21, 1.0, 0.36], [-0.33, 1.0, 0.36], 0.02)), MAT.plastico);
+  add('manija_izq', tubo([0.2, 1.01, 0.4], [0.33, 1.01, 0.43], 0.008), metal);
+  add('manija_der', espejo(tubo([0.2, 1.01, 0.4], [0.33, 1.01, 0.43], 0.008)), metal);
+  const esp = unir(tubo([0.18, 1.05, 0.36], [0.24, 1.22, 0.38], 0.007), caja(0.1, 0.06, 0.02, 0.25, 1.24, 0.38));
+  add('espejo_izq', esp, MAT.plastico);
+  add('espejo_der', espejo(esp), MAT.plastico);
+  add('escudo', perfilX([[0.4, 0.42], [0.47, 0.9], [0.38, 0.92], [0.3, 0.46]], 0, 0.44, 0.02), pintura);
+  add('cubierta_central', perfilX([[0.32, 0.44], [0.12, 0.4], [-0.08, 0.64], [0.05, 0.7], [0.3, 0.6]], 0, 0.17, 0.015), pintura);
+  add('cuadro', unir(tubo([0, 0.86, 0.42], [0, 0.42, 0.12], 0.026), tubo([0, 0.42, 0.12], [0, 0.62, -0.3], 0.026), tubo([0, 0.62, -0.3], [0, 0.8, -0.75], 0.02)), metal);
+  add('motor', perfilX([[0.22, 0.24], [0.24, 0.46], [0.02, 0.55], [-0.24, 0.46], [-0.22, 0.24]], 0, 0.28, 0.015), metal);
+  add('cacha_izq', perfilX([[-0.05, 0.56], [-0.1, 0.85], [-0.7, 0.86], [-0.86, 0.7], [-0.4, 0.56]], 0.15, 0.03), pintura);
+  add('cacha_der', espejo(perfilX([[-0.05, 0.56], [-0.1, 0.85], [-0.7, 0.86], [-0.86, 0.7], [-0.4, 0.56]], 0.15, 0.03)), pintura);
+  add('asiento', perfilX([[-0.04, 0.86], [-0.08, 0.95], [-0.72, 0.95], [-0.78, 0.86]], 0, 0.27, 0.02), MAT.estructura);
+  add('parrilla_tras', unir(tubo([0.1, 0.9, -0.74], [0.1, 0.9, -0.98], 0.012), tubo([-0.1, 0.9, -0.74], [-0.1, 0.9, -0.98], 0.012), tubo([0.1, 0.9, -0.98], [-0.1, 0.9, -0.98], 0.012)), MAT.plastico);
+  add('optica_tras', caja(0.12, 0.06, 0.04, 0, 0.8, -0.9), MAT.opticaTras);
+  add('guardabarros_tras', arcoBanda(R.zTras, R.y, 0.3, 0.325, Math.PI * 0.4, Math.PI * 0.85, 0.11), MAT.plastico);
+  add('basculante', unir(tubo([0.09, 0.36, -0.1], [0.09, R.y, R.zTras], 0.02), tubo([-0.09, 0.36, -0.1], [-0.09, R.y, R.zTras], 0.02),
+    tubo([0.11, 0.33, -0.6], [0.11, 0.78, -0.55], 0.02), tubo([-0.11, 0.33, -0.6], [-0.11, 0.78, -0.55], 0.02)), MAT.plastico);
+  add('escape', unir(tubo([-0.08, 0.28, 0.2], [-0.14, 0.24, -0.15], 0.02), tubo([-0.14, 0.26, -0.15], [-0.17, 0.36, -0.72], 0.045, 10)), metal);
+  add('posapie_izq', caja(0.1, 0.025, 0.04, 0.18, 0.3, 0.0), metal);
+  add('posapie_der', caja(0.1, 0.025, 0.04, -0.18, 0.3, 0.0), metal);
+  add('_patente_tras', caja(0.18, 0.11, 0.01, 0, 0.66, -0.88), MAT.patente);
+  return m;
+}
+
+// ---------------------------------------------------------------------------
+// BICICLETA (rodado 26)
+// ---------------------------------------------------------------------------
+function crearBici() {
+  const b = new THREE.Group();
+  b.name = 'bici';
+  const add = (n, geo, mt) => b.add(malla(n, geo, mt));
+  const cuadro = mat('pintura_bici', 0x16a085, { metalness: 0.4, roughness: 0.4 });
+  const metal = mat('metal', 0x8e989f, { metalness: 0.7, roughness: 0.35 });
+  const zDel = 0.53, zTras = -0.53, yEje = 0.34;
+  const rueda = (nombre, z) => {
+    const g = new THREE.Group();
+    g.name = nombre;
+    const cubierta = new THREE.TorusGeometry(0.32, 0.022, 6, 32);
+    cubierta.rotateY(Math.PI / 2);
+    const aro = new THREE.TorusGeometry(0.29, 0.012, 4, 32);
+    aro.rotateY(Math.PI / 2);
+    const rayos = [];
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2;
+      rayos.push(tubo([0, 0, 0], [0, Math.sin(a) * 0.29, Math.cos(a) * 0.29], 0.003, 3));
+    }
+    const maza = new THREE.CylinderGeometry(0.025, 0.025, 0.1, 8);
+    maza.rotateZ(Math.PI / 2);
+    g.add(malla(`${nombre}__neumatico`, cubierta, MAT.neumatico));
+    g.add(malla(`${nombre}__llanta`, unir(aro, maza, ...rayos), MAT.llanta));
+    g.position.set(0, yEje, z);
+    b.add(g);
+  };
+  rueda('rueda_del', zDel);
+  rueda('rueda_tras', zTras);
+
+  const pedalier = [0, 0.3, 0], asientoTop = [0, 0.82, -0.17], dirSup = [0, 0.86, 0.38], dirInf = [0, 0.72, 0.42];
+  add('cuadro', unir(
+    tubo(asientoTop, dirSup, 0.02), tubo(pedalier, dirInf, 0.022), tubo(pedalier, asientoTop, 0.02), tubo(dirInf, dirSup, 0.024),
+    tubo(pedalier, [0.045, yEje, zTras], 0.012), tubo(pedalier, [-0.045, yEje, zTras], 0.012),
+    tubo(asientoTop, [0.045, yEje, zTras], 0.011), tubo(asientoTop, [-0.045, yEje, zTras], 0.011),
+  ), cuadro);
+  add('horquilla', unir(tubo([0.04, 0.72, 0.42], [0.04, yEje, zDel], 0.012), tubo([-0.04, 0.72, 0.42], [-0.04, yEje, zDel], 0.012), caja(0.1, 0.03, 0.04, 0, 0.72, 0.42)), metal);
+  add('manubrio', unir(tubo(dirSup, [0, 0.97, 0.35], 0.014), tubo([0, 0.97, 0.35], [0, 0.98, 0.3], 0.014), tubo([-0.3, 0.98, 0.3], [0.3, 0.98, 0.3], 0.012),
+    tubo([0.22, 0.98, 0.3], [0.31, 0.98, 0.3], 0.018), tubo([-0.22, 0.98, 0.3], [-0.31, 0.98, 0.3], 0.018)), MAT.plastico);
+  add('manija_izq', tubo([0.16, 0.99, 0.32], [0.27, 0.99, 0.36], 0.007), metal);
+  add('manija_der', espejo(tubo([0.16, 0.99, 0.32], [0.27, 0.99, 0.36], 0.007)), metal);
+  add('asiento', unir(tubo(asientoTop, [0, 0.92, -0.2], 0.013), caja(0.15, 0.05, 0.27, 0, 0.95, -0.22)), MAT.estructura);
+  const plato = new THREE.CylinderGeometry(0.1, 0.1, 0.01, 20);
+  plato.rotateZ(Math.PI / 2);
+  plato.translate(-0.06, 0.3, 0);
+  const pinon = new THREE.CylinderGeometry(0.04, 0.04, 0.01, 12);
+  pinon.rotateZ(Math.PI / 2);
+  pinon.translate(-0.06, yEje, zTras);
+  add('transmision', unir(plato, pinon, tubo([-0.06, 0.4, 0], [-0.06, yEje + 0.04, zTras], 0.005), tubo([-0.06, 0.2, 0], [-0.06, yEje - 0.04, zTras], 0.005)), metal);
+  const pedal = unir(tubo([0.07, 0.3, 0], [0.08, 0.15, 0.06], 0.01), caja(0.1, 0.02, 0.07, 0.13, 0.15, 0.06));
+  add('pedal_izq', pedal, MAT.plastico);
+  add('pedal_der', espejo(pedal), MAT.plastico);
+  add('luz_del', caja(0.06, 0.05, 0.05, 0, 0.92, 0.4), MAT.opticaDel);
+  add('luz_tras', caja(0.05, 0.05, 0.03, 0, 0.78, -0.2), MAT.opticaTras);
+  return b;
+}
+
+// ---------------------------------------------------------------------------
 // Exportación
 // ---------------------------------------------------------------------------
 async function exportar(objeto, archivo) {
@@ -551,7 +810,12 @@ const soloUno = process.argv.find((x) => x.startsWith('--solo='))?.slice(7);
 const MODELOS = {
   ...Object.fromEntries(Object.keys(CONFIG_AUTOS).map((t) => [t, () => crearAuto(t)])),
   camioneta: crearCamioneta,
+  furgoneta: () => crearFurgon('furgoneta'),
+  utilitario: () => crearFurgon('utilitario'),
+  colectivo: crearColectivo,
   moto: crearMoto,
+  moto110: crearMoto110,
+  bici: crearBici,
 };
 for (const [tipo, crear] of Object.entries(MODELOS)) {
   if (soloUno && soloUno !== tipo) continue;

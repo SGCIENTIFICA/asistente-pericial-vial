@@ -410,8 +410,9 @@ function renderVehiculo() {
     filaOpciones('RTO', ['sí', 'no'], v.datos.rto, actualizar((x) => { v.datos.rto = x; })),
     el('label', { className: 'verif-fila' }, el('span', {}, 'Fecha de vto.'), vto),
   );
-  const dosRuedas = !!VEHICULOS[v.tipo].dosRuedas;
-  $('#verifSistemas').replaceChildren(...VERIFICACIONES.filter((x) => !(dosRuedas && x.soloAutos)).map((x) =>
+  const { dosRuedas, categoria } = VEHICULOS[v.tipo];
+  $('#verifDocs').classList.toggle('oculto', categoria === 'bici');
+  $('#verifSistemas').replaceChildren(...VERIFICACIONES.filter((x) => x.cats.includes(categoria)).map((x) =>
     filaOpciones(x.nombre, x.opciones, v.verif[x.id], actualizar((val) => { if (val) v.verif[x.id] = val; else delete v.verif[x.id]; }))));
   $('#verifNeumaticos').replaceChildren(...(dosRuedas ? NEUMATICOS_MOTO : NEUMATICOS).map((x) =>
     filaOpciones(x.nombre, ESTADOS_NEUMATICO, v.neumaticos[x.id], actualizar((val) => { if (val) v.neumaticos[x.id] = val; else delete v.neumaticos[x.id]; }))));

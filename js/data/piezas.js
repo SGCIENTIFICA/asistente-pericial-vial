@@ -110,6 +110,89 @@ export const PIEZAS_MOTO = {
   rueda_tras: p('Rueda trasera (neumático y llanta)', 'auto', 'rueda'),
 };
 
+/** Moto 110 cc tipo "cub": sin tanque entre las piernas, con escudo y carenado. */
+const { tanque: _tq, tablero: _tb, colin: _cl, ...baseMoto110 } = PIEZAS_MOTO;
+export const PIEZAS_MOTO110 = {
+  ...baseMoto110,
+  carenado_del: p('Carenado delantero (cubre manubrio)', 'auto', 'plastico'),
+  escudo: p('Escudo frontal (cubre piernas)', 'auto', 'plastico'),
+  cubierta_central: p('Cubierta central del cuadro', 'auto', 'plastico'),
+  parrilla_tras: p('Parrilla portaequipaje', 'auto', 'mecanico'),
+};
+
+/** Furgoneta (Kangoo / Partner / Qubo) y utilitario (Trafic): misma división de piezas. */
+const lado2 = (base, nombreBase, tipo, sufijo = 'o') => ({
+  [`${base}_izq`]: p(`${nombreBase} izquierd${sufijo}`, 'lateral_izq', tipo),
+  [`${base}_der`]: p(`${nombreBase} derech${sufijo}`, 'lateral_der', tipo),
+});
+export const PIEZAS_FURGON = {
+  paragolpes_del: p('Paragolpes delantero', 'frontal', 'plastico'),
+  parrilla: p('Parrilla / rejilla frontal', 'frontal', 'plastico'),
+  capot: p('Capot', 'frontal', 'chapa'),
+  parabrisas: p('Parabrisas', 'frontal', 'vidrio_laminado'),
+  optica_del_izq: p('Óptica delantera izquierda', 'frontal', 'optica'),
+  optica_del_der: p('Óptica delantera derecha', 'frontal', 'optica'),
+  techo: p('Techo', 'superior', 'chapa'),
+  ...lado2('guardabarros_del', 'Guardabarros delantero', 'chapa'),
+  ...lado2('puerta_del', 'Puerta delantera', 'chapa', 'a'),
+  ...lado2('parante_a', 'Parante "A"', 'chapa'),
+  ...lado2('parante_b', 'Parante "B"', 'chapa'),
+  ...lado2('ventanilla_del', 'Ventanilla delantera', 'vidrio_templado', 'a'),
+  ...lado2('espejo', 'Espejo retrovisor', 'espejo'),
+  ...lado2('lateral_trasero', 'Lateral de carga', 'chapa'),
+  puerta_corrediza: p('Puerta lateral corrediza derecha', 'lateral_der', 'chapa'),
+  parante_b_carga: p('Panel lateral derecho (entre puertas)', 'lateral_der', 'chapa'),
+  puerta_trasera_izq: p('Puerta trasera izquierda (hoja)', 'posterior', 'chapa'),
+  puerta_trasera_der: p('Puerta trasera derecha (hoja)', 'posterior', 'chapa'),
+  optica_tras_izq: p('Óptica trasera izquierda', 'posterior', 'optica'),
+  optica_tras_der: p('Óptica trasera derecha', 'posterior', 'optica'),
+  paragolpes_tras: p('Paragolpes trasero', 'posterior', 'plastico'),
+  ...lado2('rueda_del', 'Rueda delantera', 'rueda', 'a'),
+  ...lado2('rueda_tras', 'Rueda trasera', 'rueda', 'a'),
+};
+
+/** Colectivo / ómnibus urbano (puertas del lado derecho). */
+export const PIEZAS_COLECTIVO = {
+  paragolpes_del: p('Paragolpes delantero', 'frontal', 'plastico'),
+  frente: p('Frente (panel frontal)', 'frontal', 'chapa'),
+  parabrisas: p('Parabrisas', 'frontal', 'vidrio_laminado'),
+  optica_del_izq: p('Óptica delantera izquierda', 'frontal', 'optica'),
+  optica_del_der: p('Óptica delantera derecha', 'frontal', 'optica'),
+  ...lado2('espejo', 'Espejo retrovisor', 'espejo'),
+  techo: p('Techo', 'superior', 'chapa'),
+  lateral_izq: p('Lateral izquierdo (carrocería)', 'lateral_izq', 'chapa'),
+  lateral_der: p('Lateral derecho (carrocería)', 'lateral_der', 'chapa'),
+  ventanillas_izq: p('Ventanillas laterales izquierdas', 'lateral_izq', 'vidrio_templado'),
+  ventanillas_der: p('Ventanillas laterales derechas', 'lateral_der', 'vidrio_templado'),
+  puerta_delantera: p('Puerta delantera (ascenso)', 'lateral_der', 'vidrio_templado'),
+  puerta_central: p('Puerta central (descenso)', 'lateral_der', 'vidrio_templado'),
+  panel_trasero: p('Panel trasero', 'posterior', 'chapa'),
+  luneta: p('Luneta', 'posterior', 'vidrio_templado'),
+  optica_tras_izq: p('Óptica trasera izquierda', 'posterior', 'optica'),
+  optica_tras_der: p('Óptica trasera derecha', 'posterior', 'optica'),
+  paragolpes_tras: p('Paragolpes trasero', 'posterior', 'plastico'),
+  ...lado2('rueda_del', 'Rueda delantera', 'rueda', 'a'),
+  rueda_tras_izq: p('Rueda trasera izquierda (dual)', 'lateral_izq', 'rueda'),
+  rueda_tras_der: p('Rueda trasera derecha (dual)', 'lateral_der', 'rueda'),
+};
+
+/** Bicicleta. */
+export const PIEZAS_BICI = {
+  cuadro: p('Cuadro', 'auto', 'mecanico'),
+  horquilla: p('Horquilla', 'auto', 'mecanico'),
+  manubrio: p('Manubrio', 'auto', 'mecanico'),
+  manija_izq: p('Manija de freno izquierda', 'lateral_izq', 'mecanico'),
+  manija_der: p('Manija de freno derecha', 'lateral_der', 'mecanico'),
+  asiento: p('Asiento y caño de asiento', 'auto', 'tapizado'),
+  rueda_del: p('Rueda delantera', 'auto', 'rueda'),
+  rueda_tras: p('Rueda trasera', 'auto', 'rueda'),
+  transmision: p('Transmisión (plato, cadena y piñón)', 'lateral_der', 'mecanico'),
+  pedal_izq: p('Pedal y palanca izquierda', 'lateral_izq', 'mecanico'),
+  pedal_der: p('Pedal y palanca derecha', 'lateral_der', 'mecanico'),
+  luz_del: p('Luz delantera / reflectivo', 'frontal', 'optica'),
+  luz_tras: p('Luz trasera / reflectivo rojo', 'posterior', 'optica'),
+};
+
 /**
  * Zona A.R.A. a partir de la normal (dirección) de la cara tocada, para piezas 'auto'.
  * +Z frente, +X izquierda, +Y arriba.
