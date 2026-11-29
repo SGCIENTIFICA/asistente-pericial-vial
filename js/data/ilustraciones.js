@@ -286,3 +286,62 @@ export const ILU_MAGNITUD = {
     <rect x="140" y="20" width="20" height="40" fill="#8a949c" transform="rotate(14 150 40)"/>${t(190, 30, 'estructura', { s: 10, c: C.dano })}
     ${t(150, 185, 'más de 10 cm · compromete estructura o habitáculo', { s: 11 })}`),
 };
+
+// ---------------------------------------------------------------------------
+// GUÍA DEL SENTIDO DE LA DEFORMACIÓN — auto visto desde arriba, frente hacia arriba.
+// El sentido se toma desde la posición del conductor (lado izquierdo en Argentina).
+// ---------------------------------------------------------------------------
+function autoCenital({ dano = '', flechas = '', titulo = '' } = {}) {
+  return svg(`
+    ${t(150, 16, titulo, { s: 12 })}
+    <text x="62" y="52" font-size="10" text-anchor="middle" fill="${C.suave}" font-weight="700">▲ FRENTE</text>
+    <line x1="62" y1="58" x2="62" y2="160" stroke="${C.suave}" stroke-width="1.5" stroke-dasharray="3 3"/>
+    <text x="104" y="194" font-size="10" text-anchor="middle" fill="${C.suave}" font-weight="700">◀ IZQ.</text>
+    <text x="196" y="194" font-size="10" text-anchor="middle" fill="${C.suave}" font-weight="700">DER. ▶</text>
+    <rect x="112" y="46" width="8" height="22" rx="3" fill="${C.goma}"/><rect x="180" y="46" width="8" height="22" rx="3" fill="${C.goma}"/>
+    <rect x="112" y="146" width="8" height="22" rx="3" fill="${C.goma}"/><rect x="180" y="146" width="8" height="22" rx="3" fill="${C.goma}"/>
+    <rect x="118" y="40" width="64" height="136" rx="16" fill="${C.chapa}" stroke="${C.linea}" stroke-width="2"/>
+    <path d="M124 76 L176 76 L170 92 L130 92 Z" fill="#5d7a90"/>
+    <path d="M130 146 L170 146 L176 158 L124 158 Z" fill="#5d7a90"/>
+    <rect x="128" y="96" width="44" height="46" rx="5" fill="#c3ccd4"/>
+    <circle cx="138" cy="106" r="6" fill="none" stroke="${C.linea}" stroke-width="2"/>
+    <text x="138" y="124" font-size="7" text-anchor="middle" fill="${C.linea}">conductor</text>
+    ${dano}${flechas}`);
+}
+const flechaGrande = (x1, y1, x2, y2) =>
+  `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${C.azul}" stroke-width="7" stroke-linecap="round" marker-end="url(#fl)"/>`;
+
+export const ILU_SENTIDO = {
+  adelante_atras: () => autoCenital({
+    titulo: 'De adelante hacia atrás',
+    dano: '<path d="M118 56 Q150 72 182 56 L182 40 L118 40 Z" fill="#c62828" opacity=".85"/>',
+    flechas: flechaGrande(150, 28, 150, 58),
+  }),
+  atras_adelante: () => autoCenital({
+    titulo: 'De atrás hacia adelante',
+    dano: '<path d="M118 160 Q150 146 182 160 L182 176 L118 176 Z" fill="#c62828" opacity=".85"/>',
+    flechas: flechaGrande(150, 200, 150, 162),
+  }),
+  izq_der: () => autoCenital({
+    titulo: 'De izquierda a derecha',
+    dano: '<path d="M118 92 Q138 112 118 140 Z" fill="#c62828" opacity=".85"/>',
+    flechas: flechaGrande(46, 116, 124, 116),
+  }),
+  der_izq: () => autoCenital({
+    titulo: 'De derecha a izquierda',
+    dano: '<path d="M182 92 Q162 112 182 140 Z" fill="#c62828" opacity=".85"/>',
+    flechas: flechaGrande(254, 116, 176, 116),
+  }),
+  oblicuo: () => autoCenital({
+    titulo: 'Oblicuo: adelante→atrás + izquierda→derecha',
+    dano: '<path d="M118 76 L118 52 Q120 42 132 40 L156 40 Q136 58 118 76 Z" fill="#c62828" opacity=".85"/>',
+    flechas: flechaGrande(84, 26, 128, 58),
+  }),
+  arriba_abajo: () => svg(`
+    ${t(150, 18, 'De arriba hacia abajo (vista lateral)', { s: 12 })}
+    <path d="M30 150 L30 112 L80 104 L112 70 L208 70 L246 104 L272 112 L272 150 Z" fill="${C.chapa}" stroke="${C.linea}" stroke-width="2"/>
+    <path d="M128 70 Q160 92 192 70 Z" fill="#c62828" opacity=".85"/>
+    <circle cx="82" cy="152" r="18" fill="${C.goma}"/><circle cx="222" cy="152" r="18" fill="${C.goma}"/>
+    ${flechaGrande(160, 28, 160, 78)}
+    ${t(150, 192, 'Típico de vuelcos o de objetos que caen sobre el techo', { s: 10.5, c: C.suave, w: 500 })}`),
+};

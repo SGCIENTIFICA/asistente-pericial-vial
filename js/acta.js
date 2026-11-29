@@ -94,30 +94,40 @@ function bloqueVehiculo(v) {
     L.push(`OBSERVACIONES: ${v.observaciones.trim()}`);
     L.push('');
   }
+
+  // Factor Ambiental de esta área (en el A.R.A. va en la misma hoja del área)
+  const ev = EVIDENCIAS.filter((e) => v.evidencias?.[e.id]);
+  if (ev.length || v.evidenciasObs?.trim()) {
+    L.push('FACTOR AMBIENTAL — EVIDENCIAS:');
+    if (ev.length) L.push(`${listar(ev.map((e) => e.nombre))}.`);
+    if (v.evidenciasObs?.trim()) L.push(`Observaciones: ${v.evidenciasObs.trim()}`);
+    L.push('');
+  }
   return L;
 }
 
 export function generarActa(hecho, { incluirSugerencias = true } = {}) {
   const L = [];
-  L.push(`BORRADOR PARA ACTA A.R.A.${hecho.numeroActa ? ` N° ${hecho.numeroActa}` : ''} — FACTOR VEHICULAR`);
+  L.push(`BORRADOR PARA ACTA A.R.A.${hecho.numeroActa ? ` N° ${hecho.numeroActa}` : ''}`);
+  L.push('Hoja: Individualización de los vehículos intervinientes (una por área) — Factor Vehicular y Factor Ambiental');
   L.push('(Ayuda memoria: verificar y transcribir según criterio pericial)');
   L.push('');
 
   for (const v of hecho.vehiculos) L.push(...bloqueVehiculo(v));
 
-  const ev = EVIDENCIAS.filter((e) => hecho.evidencias[e.id]);
-  if (ev.length || hecho.evidenciasObs?.trim()) {
-    L.push('FACTOR AMBIENTAL — EVIDENCIAS RELEVADAS:');
-    if (ev.length) L.push(`${listar(ev.map((e) => e.nombre))}.`);
-    if (hecho.evidenciasObs?.trim()) L.push(`Observaciones: ${hecho.evidenciasObs.trim()}`);
-    L.push('');
-  }
-
   const vehs = hecho.vehiculos.map((v) => ({ area: v.area, danos: v.danos, catalogo: VEHICULOS[v.tipo].piezas }));
   const analisis = analizarHecho(vehs);
-  if (hecho.prefs?.incluirTipo && analisis.tipos.length) {
-    L.push('CONSIDERACIONES ACCIDENTOLÓGICAS — TIPO DE COLISIÓN (a criterio del perito):');
-    analisis.tipos.forEach((x) => L.push(`- ${x}`));
+  // Consideraciones accidentológicas — Tipo de colisión.
+  // Por defecto queda "a determinar" (informe pericial, art. 247 C.P.P.): los daños solos
+  // permiten decir con qué tipo de colisión son COMPATIBLES, no determinarlo.
+  const tc = hecho.prefs?.tipoColision || 'determinar';
+  if (tc !== 'no') {
+    L.push('CONSIDERACIONES ACCIDENTOLÓGICAS:');
+    L.push('Tipo de colisión: a determinar (art. 247 del C.P.P.).');
+    if (tc === 'compatible' && analisis.tipos.length) {
+      L.push('De acuerdo a los daños relevados, compatible con:');
+      analisis.tipos.forEach((x) => L.push(`- ${x}`));
+    }
     L.push('');
   }
 

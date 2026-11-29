@@ -7,11 +7,20 @@ const CLAVE = 'apv.hecho.v1';
 /** Corrige datos incompletos o de versiones anteriores para que la app no falle. */
 function normalizar(h) {
   h.prefs = { mayusculas: true, refAuto: true, ...h.prefs };
+  if (!h.prefs.tipoColision) h.prefs.tipoColision = h.prefs.incluirTipo ? 'compatible' : 'determinar';
+  delete h.prefs.incluirTipo;
   h.id ??= nuevoId();
   h.numeroActa ??= '';
-  h.evidencias ??= {};
-  h.evidenciasObs ??= '';
+  // Versiones anteriores guardaban las evidencias a nivel del hecho: pasan al Área A
+  if (h.evidencias && h.vehiculos[0] && !h.vehiculos[0].evidencias) {
+    h.vehiculos[0].evidencias = h.evidencias;
+    h.vehiculos[0].evidenciasObs = h.evidenciasObs || '';
+  }
+  delete h.evidencias;
+  delete h.evidenciasObs;
   for (const v of h.vehiculos) {
+    v.evidencias ??= {};
+    v.evidenciasObs ??= '';
     if (!VEHICULOS[v.tipo]) v.tipo = 'sedan';
     v.datos ??= {};
     v.verif ??= {};
@@ -34,14 +43,12 @@ export function hechoVacio() {
     creado: new Date().toISOString(),
     vehiculos: [vehiculoVacio('A')],
     activo: 0,
-    evidencias: {},
-    evidenciasObs: '',
-    prefs: { mayusculas: true, refAuto: true },
+    prefs: { mayusculas: true, refAuto: true, tipoColision: 'determinar' },
   };
 }
 
 export function vehiculoVacio(area, tipo = 'sedan') {
-  return { id: nuevoId(), area, tipo, datos: {}, verif: {}, neumaticos: {}, danos: [], observaciones: '' };
+  return { id: nuevoId(), area, tipo, datos: {}, verif: {}, neumaticos: {}, danos: [], observaciones: '', evidencias: {}, evidenciasObs: '' };
 }
 
 export function cargarHecho() {

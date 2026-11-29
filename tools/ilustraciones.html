@@ -7,9 +7,9 @@ figure{margin:0;background:#fff;border-radius:8px;overflow:hidden}figcaption{pad
 <body><div id="r"></div>
 <script type="module">
 // Herramienta de desarrollo: muestra todas las ilustraciones de referencia.
-import { ILU_DANOS, ILU_EVIDENCIAS, ILU_MAGNITUD } from '../js/data/ilustraciones.js';
+import { ILU_DANOS, ILU_EVIDENCIAS, ILU_MAGNITUD, ILU_SENTIDO } from '../js/data/ilustraciones.js';
 const r = document.getElementById('r');
-for (const [titulo, set] of [['Daños', ILU_DANOS], ['Magnitud', ILU_MAGNITUD], ['Evidencias', ILU_EVIDENCIAS]]) {
+for (const [titulo, set] of [['Daños', ILU_DANOS], ['Magnitud', ILU_MAGNITUD], ['Sentido de la deformación', ILU_SENTIDO], ['Evidencias', ILU_EVIDENCIAS]]) {
   const figs = Object.entries(set).map(([k, f]) => `<figure>${f()}<figcaption>${k}</figcaption></figure>`).join('');
   r.insertAdjacentHTML('beforeend', `<h2>${titulo}</h2><div class="g">${figs}</div>`);
 }

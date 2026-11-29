@@ -294,3 +294,35 @@ body.editando .leyenda { display: none; }
   .leyenda { font-size: 0.6rem; padding: 3px 6px; top: 34px; }
   .leyenda i { width: 8px; height: 8px; }
 }
+
+/* --- v0.7: áreas + cierre, solapas por pieza, guías --- */
+.vehiculos .mas { border-style: dashed; }
+.vehiculos .btn-cierre { margin-left: auto; background: #1e6b3a; border-color: #2e8b57; color: #e8f6ee; }
+.vehiculos .btn-cierre.activa { background: #fff; color: #1e6b3a; border-color: #fff; }
+body.modo-cierre .visor-wrap, body.modo-cierre #pestanasArea { display: none; }
+body.modo-cierre .panel { margin-top: 0; border-radius: 0; }
+.cierre-titulo { margin: 0 0 10px; color: var(--azul); }
+.cierre-area { border: 1px solid var(--borde); border-radius: var(--radio); padding: 8px; margin-bottom: 8px; }
+.cierre-area-tit { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 0.85rem; margin-bottom: 6px; }
+.radio { display: flex; gap: 8px; align-items: flex-start; font-weight: 400; font-size: 0.85rem; margin: 6px 0; }
+.radio input { margin-top: 2px; }
+.ayuda { display: block; font-weight: 400; color: var(--suave); font-size: 0.72rem; margin-top: 4px; }
+.form-titulo { display: flex; justify-content: space-between; align-items: center; color: #b71c1c; }
+.leyenda-campo { margin-bottom: 6px; }
+.leyenda-campo small { font-weight: 400; color: var(--suave); }
+
+.solapa { border: 1px solid #f5c2bf; border-left: 5px solid var(--rojo); border-radius: var(--radio); margin-bottom: 8px; background: #fff; }
+.solapa.completa { border-color: #b7d7f3; border-left-color: var(--azul-2); }
+.solapa > summary { list-style: none; display: flex; align-items: center; gap: 8px; padding: 8px 10px; cursor: pointer; }
+.solapa > summary::-webkit-details-marker { display: none; }
+.solapa > summary::after { content: '▾'; margin-left: auto; color: var(--suave); }
+.solapa[open] > summary::after { content: '▴'; }
+.solapa-nombre { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.solapa-nombre small { color: var(--suave); font-size: 0.74rem; }
+.solapa-nombre em { font-style: normal; font-size: 0.76rem; color: #b71c1c; }
+.solapa.completa .solapa-nombre em { color: var(--azul-2); }
+.solapa .quitar { border: 0; background: #f1f3f5; border-radius: 6px; padding: 5px 8px; cursor: pointer; order: 2; }
+.solapa > summary::after { order: 3; }
+.solapa-cuerpo { padding: 0 10px 6px; border-top: 1px solid #f1f3f5; padding-top: 8px; }
+.solapa-cuerpo select { display: block; width: 100%; margin-top: 4px; padding: 8px; border: 1px solid var(--borde); border-radius: 8px; background: #fff; font-weight: 400; }
+#chipsOrigen .enlace { padding: 6px 4px; }

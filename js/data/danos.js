@@ -218,3 +218,29 @@ export const GUIA_MAGNITUD = {
     },
   },
 };
+
+/** Ayuda para decidir el origen del daño (qué indicios mirar). */
+export const GUIA_ORIGEN = {
+  intro: 'En la mayoría de los hechos el daño a describir es el del IMPACTO PRINCIPAL. Los demás orígenes sirven para separar lo que no corresponde al primer contacto.',
+  claves: [
+    ['principal', 'Zona de PRIMER CONTACTO. Suele tener la deformación más profunda, transferencia de pintura o material del otro interviniente, impronta y restos del otro vehículo. Por lo general coincide con la zona donde hay restos de vidrios y plásticos en la calzada.'],
+    ['secundario', 'Contacto POSTERIOR al primero: segundo choque, golpe contra un poste, cordón o árbol, vuelco o deslizamiento. Tiene sus propias marcas de contacto, en otra zona.'],
+    ['inducido', 'Deformación SIN contacto directo, transmitida por la estructura: techo ondulado, puertas que no cierran o están descalzadas, parabrisas fisurado por torsión. No hay transferencia de pintura.'],
+    ['remocion', 'Producido por bomberos, rescate o personal al mover el vehículo: cortes RECTOS y prolijos en parantes o techo, marcas de palanca o de herramientas.'],
+    ['acarreo', 'Producido por la grúa o el traslado: raspones en bajos y paragolpes, marcas de cadenas o eslingas, daños en puntos de enganche.'],
+    ['preexistente', 'Daño ANTERIOR al hecho: óxido, suciedad o polvo dentro de la deformación, pintura vieja, masilla o reparaciones previas.'],
+  ],
+};
+
+/** Ayuda para decidir el sentido de la deformación. */
+export const GUIA_SENTIDO = {
+  intro: 'El sentido indica HACIA DÓNDE fue empujado el material, tomando como referencia la posición del conductor. Mirá hacia dónde quedó hundida la chapa o corridas las piezas: esa es la dirección en la que actuó la fuerza.',
+  casos: [
+    ['adelante_atras', 'Frente hundido hacia el motor o el habitáculo. Típico de la unidad que embiste o de un choque contra un objeto fijo.'],
+    ['atras_adelante', 'Cola hundida hacia adelante. Típico de la unidad alcanzada desde atrás.'],
+    ['izq_der', 'Lateral izquierdo hundido hacia adentro. Típico de la unidad embestida por su izquierda.'],
+    ['der_izq', 'Lateral derecho hundido hacia adentro. Típico de la unidad embestida por su derecha.'],
+    ['oblicuo', 'Si la deformación va en diagonal (por ejemplo un ángulo delantero hundido hacia atrás y hacia adentro), marcá los DOS sentidos.'],
+    ['arriba_abajo', 'Techo o parantes aplastados hacia abajo: vuelco o caída de un objeto.'],
+  ],
+};

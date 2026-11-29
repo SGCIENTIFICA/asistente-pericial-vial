@@ -41,7 +41,7 @@ export function pendientes(hecho) {
     if (v.danos.some((d) => d.tipos.includes('cristal_laminado') && d.origen === 'principal')) revisar(`${area}: parabrisas con impacto principal — ¿atropello? Buscar filamentos pilosos y fibras textiles.`);
   }
 
-  if (!Object.keys(hecho.evidencias || {}).length) {
+  if (!hecho.vehiculos.some((v) => Object.keys(v.evidencias || {}).length)) {
     revisar('Factor Ambiental: no se marcó ninguna evidencia. Revisar huellas de frenado, arrastres, restos de vidrios y de autopartes.');
   }
   if (hecho.vehiculos.length > 1) {

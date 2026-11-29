@@ -1,6 +1,6 @@
 // Service worker: guarda la app en el teléfono para que funcione sin internet.
 // Al publicar una versión nueva, cambiar VERSION para que se actualice la caché.
-const VERSION = 'apv-v0.6.0';
+const VERSION = 'apv-v0.7.0';
 const ARCHIVOS = [
   './',
   './index.html',
