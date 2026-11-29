@@ -49,6 +49,25 @@ export const PIEZAS_AUTO = {
   ...lados('rueda_tras', 'Rueda trasera', true, 'rueda', 'a'),
 };
 
+/** Hatchback 5 puertas: portón trasero en lugar de tapa de baúl y panel trasero. */
+const { tapa_baul, panel_trasero, ...sinBaul } = PIEZAS_AUTO;
+export const PIEZAS_HATCH5 = {
+  ...sinBaul,
+  porton_trasero: p('Portón trasero', 'posterior', 'chapa'),
+};
+
+/** Hatchback 3 puertas: una sola puerta por lado y ventanilla lateral trasera fija. */
+const { puerta_tras_izq, puerta_tras_der, ...sinPuertasTras } = PIEZAS_HATCH5;
+export const PIEZAS_HATCH3 = {
+  ...sinPuertasTras,
+  puerta_del_izq: p('Puerta izquierda', 'lateral_izq', 'chapa'),
+  puerta_del_der: p('Puerta derecha', 'lateral_der', 'chapa'),
+  ventanilla_del_izq: p('Ventanilla de puerta izquierda', 'lateral_izq', 'vidrio_templado'),
+  ventanilla_del_der: p('Ventanilla de puerta derecha', 'lateral_der', 'vidrio_templado'),
+  ventanilla_tras_izq: p('Ventanilla lateral trasera izquierda (fija)', 'lateral_izq', 'vidrio_templado'),
+  ventanilla_tras_der: p('Ventanilla lateral trasera derecha (fija)', 'lateral_der', 'vidrio_templado'),
+};
+
 /** Busca la pieza recorriendo hacia arriba la jerarquía de la malla tocada. */
 export function piezaDeObjeto(obj, catalogo) {
   let o = obj;

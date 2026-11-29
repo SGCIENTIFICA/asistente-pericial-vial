@@ -81,6 +81,7 @@ export function resumenImpacto(danos, catalogo) {
     }
     return {
       zona,
+      sentidosClave: [...z.sentidos],
       sentidos: [...z.sentidos].map((s) => SENTIDOS[s]),
       centricidad,
       sectores,
@@ -121,41 +122,115 @@ export function sugerenciasVehiculo(danos, catalogo) {
 
   const soloRoce = danos.filter((d) => d.origen === 'principal')
     .every((d) => d.tipos.every((t) => ['excoriacion', 'surcos', 'transferencia_pintura', 'transferencia_material'].includes(t)));
-  if (soloRoce && (c.li || c.ld)) s.push('Solo hay daños superficiales en el lateral: evaluar un roce o rozamiento lateral.');
+  if (soloRoce && (c.li || c.ld)) s.push('Solo hay daños superficiales en el lateral: evaluar un RASPADO.');
 
   // Un techo con daño INDUCIDO es habitual en impactos frontales; solo el contacto
   // directo (principal o secundario) sugiere vuelco.
   const techo = danos.some((d) => (d.zona || catalogo[d.pieza]?.zona) === 'superior' && ['principal', 'secundario'].includes(d.origen));
-  if (techo) s.push('Hay daños en el techo: evaluar un posible vuelco (verificar parantes y ambos laterales).');
+  if (techo) s.push('Daños en el techo por contacto directo: evaluar VUELCO (tonel o vuelta de campana); verificar parantes y ambos laterales.');
   return s;
 }
 
 /**
- * Sugerencias de dinámica entre DOS O MÁS vehículos (el "motor de reglas" del roadmap).
- * vehiculos: [{ area, danos, catalogo }]
+ * Rango de alturas (cm) de los daños del impacto principal en una zona.
+ * Devuelve null si el perito no cargó alturas.
  */
-export function sugerenciasHecho(vehiculos) {
-  const datos = vehiculos
-    .map((v) => ({ area: v.area, c: caracterizar(resumenImpacto(v.danos, v.catalogo)) }))
-    .filter((v) => v.c.zonas.size);
-  const s = [];
-  for (let i = 0; i < datos.length; i++) {
-    for (let j = i + 1; j < datos.length; j++) {
-      const a = datos[i], b = datos[j];
+export function rangoAlturas(danos, zonas) {
+  const h = danos
+    .filter((d) => d.origen === 'principal' && zonas.includes(d.zona) && d.altura !== '' && d.altura != null)
+    .map((d) => Number(d.altura))
+    .filter((n) => Number.isFinite(n));
+  return h.length ? { min: Math.min(...h), max: Math.max(...h) } : null;
+}
+
+const TOLERANCIA_CM = 10;
+
+/** Compara dos rangos de altura: compatibles si se superponen (± tolerancia). */
+export function compararAlturas(a, b) {
+  if (!a || !b) return null;
+  const compatibles = a.min - TOLERANCIA_CM <= b.max && b.min - TOLERANCIA_CM <= a.max;
+  return { compatibles, a, b };
+}
+
+const fmtRango = (r) => (r.min === r.max ? `${r.min} cm` : `${r.min}–${r.max} cm`);
+
+/**
+ * Tipo de colisión sugerido entre DOS O MÁS vehículos, con la clasificación del
+ * Instructivo (López-Muñiz Goñi): topetazo, alcance, embestida, raspado.
+ * vehiculos: [{ area, danos, catalogo }]
+ * Devuelve { tipos: [frases para "Tipo de colisión"], alturas: [frases de cotejo] }.
+ */
+export function analizarHecho(vehiculos) {
+  const datos = vehiculos.map((v) => ({
+    area: v.area,
+    danos: v.danos,
+    c: caracterizar(resumenImpacto(v.danos, v.catalogo)),
+  }));
+  const conDano = datos.filter((v) => v.c.zonas.size);
+  const tipos = [];
+  const alturas = [];
+
+  // Un solo vehículo con daños: accidente simple
+  if (vehiculos.length === 1 && conDano.length === 1) {
+    const { c, area } = conDano[0];
+    if (c.fr) tipos.push(`Vehículo ${area}: daño frontal sin otro vehículo registrado — evaluar CHOQUE contra obstáculo fijo o ATROPELLO.`);
+    if ((c.li || c.ld) && !c.fr && !c.po) tipos.push(`Vehículo ${area}: evaluar RASPADO contra obstáculo fijo.`);
+  }
+
+  for (let i = 0; i < conDano.length; i++) {
+    for (let j = i + 1; j < conDano.length; j++) {
+      const a = conDano[i], b = conDano[j];
+      let parAnalizado = false;
+
       for (const [x, y] of [[a, b], [b, a]]) {
         const lat = y.c.li ? 'izquierdo' : y.c.ld ? 'derecho' : null;
-        if (x.c.fr && !y.c.fr && !y.c.po && lat)
-          s.push(`Posible colisión ${x.c.fr.centricidad === 'CONCÉNTRICO' ? 'perpendicular' : 'angular'}: el vehículo ${x.area} embiste con su parte frontal el lateral ${lat} del vehículo ${y.area}.`);
-        if (x.c.fr && y.c.po && !y.c.fr)
-          s.push(`Posible colisión por alcance: el vehículo ${x.area} embiste con su parte frontal la parte posterior del vehículo ${y.area}.`);
+        const zLat = y.c.li ? 'lateral_izq' : 'lateral_der';
+        if (x.c.fr && !y.c.fr && !y.c.po && lat) {
+          const angular = x.c.fr.centricidad === 'EXCÉNTRICO' || (y.c.li || y.c.ld).sectores.some((s) => s !== 'medio');
+          tipos.push(`EMBESTIDA (colisión lateral${angular ? ' angular' : ''}): el vehículo ${x.area} embiste con su parte frontal el lateral ${lat} del vehículo ${y.area}.`);
+          const cmp = compararAlturas(rangoAlturas(x.danos, ['frontal']), rangoAlturas(y.danos, [zLat]));
+          if (cmp) alturas.push(`${x.area} frente (${fmtRango(cmp.a)}) vs ${y.area} lateral ${lat} (${fmtRango(cmp.b)}): ${cmp.compatibles ? 'alturas COMPATIBLES' : 'alturas NO compatibles — revisar'}.`);
+          parAnalizado = true;
+        }
+        if (x.c.fr && y.c.po && !y.c.fr) {
+          const cen = y.c.po.centricidad === 'CONCÉNTRICO' ? 'central' : 'excéntrico';
+          tipos.push(`ALCANCE ${cen}: el vehículo ${x.area} alcanza con su parte frontal la parte posterior del vehículo ${y.area}.`);
+          const cmp = compararAlturas(rangoAlturas(x.danos, ['frontal']), rangoAlturas(y.danos, ['posterior']));
+          if (cmp) alturas.push(`${x.area} frente (${fmtRango(cmp.a)}) vs ${y.area} cola (${fmtRango(cmp.b)}): ${cmp.compatibles ? 'alturas COMPATIBLES' : 'alturas NO compatibles — revisar'}.`);
+          parAnalizado = true;
+        }
       }
+
       if (a.c.fr && b.c.fr) {
-        const exc = a.c.fr.centricidad === 'EXCÉNTRICO' || b.c.fr.centricidad === 'EXCÉNTRICO';
-        s.push(`Posible colisión frontal ${exc ? 'excéntrica (fronto-angular)' : 'concéntrica (frente a frente)'} entre los vehículos ${a.area} y ${b.area}.`);
+        const excA = a.c.fr.centricidad === 'EXCÉNTRICO', excB = b.c.fr.centricidad === 'EXCÉNTRICO';
+        const lateralTambien = a.c.li || a.c.ld || b.c.li || b.c.ld;
+        let tipo = 'central';
+        if (lateralTambien) tipo = 'angular';
+        else if (excA || excB) tipo = `excéntrico${excA && a.c.ladoFr ? ` sobre el lado ${a.c.ladoFr} del vehículo ${a.area}` : ''}`;
+        tipos.push(`TOPETAZO (colisión frontal) ${tipo} entre los vehículos ${a.area} y ${b.area}.`);
+        const cmp = compararAlturas(rangoAlturas(a.danos, ['frontal']), rangoAlturas(b.danos, ['frontal']));
+        if (cmp) alturas.push(`${a.area} frente (${fmtRango(cmp.a)}) vs ${b.area} frente (${fmtRango(cmp.b)}): ${cmp.compatibles ? 'alturas COMPATIBLES' : 'alturas NO compatibles — revisar'}.`);
+        parAnalizado = true;
       }
-      if (!a.c.fr && !a.c.po && !b.c.fr && !b.c.po && (a.c.li || a.c.ld) && (b.c.li || b.c.ld))
-        s.push(`Daños principales solo en laterales de ${a.area} y ${b.area}: evaluar un roce lateral (circulación paralela).`);
+
+      // Raspado: daños principales solo en laterales de ambos
+      const soloLat = (v) => !v.c.fr && !v.c.po && (v.c.li || v.c.ld);
+      if (!parAnalizado && soloLat(a) && soloLat(b)) {
+        const sentidos = [a, b].map((v) => (v.c.li || v.c.ld).sentidosClave);
+        const haciaAdelante = sentidos.some((s) => s.includes('atras_adelante'));
+        const haciaAtras = sentidos.every((s) => s.includes('adelante_atras'));
+        let signo = '— positivo si circulaban en sentidos opuestos, negativo si en el mismo sentido';
+        if (haciaAtras) signo = 'POSITIVO (compatible con circulación en sentidos opuestos)';
+        else if (haciaAdelante) signo = 'NEGATIVO (compatible con circulación en el mismo sentido, sobrepaso)';
+        tipos.push(`RASPADO entre los vehículos ${a.area} y ${b.area} ${signo}.`);
+      }
     }
   }
-  return [...new Set(s)];
+  return { tipos: [...new Set(tipos)], alturas: [...new Set(alturas)] };
+}
+
+/** Compatibilidad con la versión anterior. */
+export function sugerenciasHecho(vehiculos) {
+  const { tipos, alturas } = analizarHecho(vehiculos);
+  return [...tipos, ...alturas];
 }

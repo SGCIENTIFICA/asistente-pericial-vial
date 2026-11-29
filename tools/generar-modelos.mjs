@@ -156,51 +156,71 @@ function espejo(geo) {
 }
 
 // ---------------------------------------------------------------------------
-// SEDÁN
+// AUTOMÓVILES (sedán y hatchback de 3 / 5 puertas)
+// El frente, las puertas delanteras y el habitáculo son comunes; cambia la cola.
 // ---------------------------------------------------------------------------
-function crearSedan() {
-  const auto = new THREE.Group();
-  auto.name = 'sedan';
-  const add = (nombre, geo, m) => auto.add(malla(nombre, geo, m));
+const CONFIG_AUTOS = {
+  sedan: { cola: 'baul', puertas: 4, R: -2.12, zEjeTras: -1.32 },
+  hatch5: { cola: 'porton', puertas: 4, R: -1.7, zEjeTras: -1.24 },
+  hatch3: { cola: 'porton', puertas: 2, R: -1.7, zEjeTras: -1.24 },
+};
 
+function crearAuto(tipo) {
+  const cfg = CONFIG_AUTOS[tipo];
+  const { R } = cfg;
+  const dz = R + 2.12; // desplazamiento de la cola respecto del sedán
+  const auto = new THREE.Group();
+  auto.name = tipo;
+  const add = (nombre, geo, m) => auto.add(malla(nombre, geo, m));
   // Pares izquierda (+X) / derecha (-X)
   const par = (base, geoIzq, m) => {
     add(`${base}_izq`, geoIzq, m);
     add(`${base}_der`, espejo(geoIzq), m);
   };
 
-  // Medidas generales (metros): largo 4,55 · ancho 1,76 · alto 1,44
+  // Medidas generales (sedán): largo 4,55 · ancho 1,76 · alto 1,44
   const XL = 0.865; // plano exterior de los laterales
-  const RUEDA = { r: 0.31, ancho: 0.21, x: 0.755, y: 0.31, zDel: 1.38, zTras: -1.32 };
+  const RUEDA = { r: 0.31, ancho: 0.21, x: 0.755, y: 0.31, zDel: 1.38, zTras: cfg.zEjeTras };
   const ARCO = 0.37;
+  const baul = cfg.cola === 'baul';
+  const dosPuertas = cfg.puertas === 2;
+  const finTecho = baul ? -0.92 : -1.4;
 
   // --- Estructura interna (no seleccionable): cierra los huecos visuales ---
-  add('_estructura', perfilX(
-    [[2.12, 0.26], [2.12, 0.64], [1.6, 0.74], [0.98, 0.86], [-1.55, 0.94], [-2.1, 0.92], [-2.12, 0.26]],
-    0, 1.12, 0), MAT.estructura);
+  add('_estructura', perfilX(baul
+    ? [[2.12, 0.26], [2.12, 0.64], [1.6, 0.74], [0.98, 0.86], [-1.55, 0.94], [-2.1, 0.92], [-2.12, 0.26]]
+    : [[2.12, 0.26], [2.12, 0.64], [1.6, 0.74], [0.98, 0.86], [-1.0, 0.94], [R + 0.02, 0.94], [R + 0.02, 0.26]],
+  0, 1.12, 0), MAT.estructura);
   add('_habitaculo', perfilX(
-    [[0.96, 0.9], [0.2, 1.37], [-0.9, 1.37], [-1.54, 0.97]],
+    [[0.96, 0.9], [0.2, 1.37], [finTecho + 0.02, 1.37], [baul ? -1.54 : R + 0.06, 0.97]],
     0, 1.46, 0), MAT.estructura);
-  add('_piso', caja(1.6, 0.06, 4.0, 0, 0.24, -0.02), MAT.estructura);
+  add('_piso', caja(1.6, 0.06, 2.12 - R + 0.1, 0, 0.24, (2.12 + R) / 2), MAT.estructura);
 
   // --- Superficies superiores ---
   add('capot', perfilX(
     [[2.15, 0.7], [1.6, 0.8], [0.97, 0.915], [0.97, 0.87], [1.6, 0.76], [2.13, 0.66]],
     0, 1.68), MAT.chapa);
-
+  const medioTecho = (0.2 + finTecho) / 2;
   add('techo', perfilX(
-    [[0.2, 1.37], [-0.35, 1.425], [-0.92, 1.37], [-0.9, 1.33], [-0.35, 1.385], [0.2, 1.33]],
+    [[0.2, 1.37], [medioTecho, 1.425], [finTecho, 1.37], [finTecho + 0.02, 1.33], [medioTecho, 1.385], [0.2, 1.33]],
     0, 1.42), MAT.chapa);
-
-  add('tapa_baul', perfilX(
-    [[-1.55, 0.995], [-2.13, 0.975], [-2.16, 0.82], [-2.12, 0.82], [-2.1, 0.935], [-1.55, 0.955]],
-    0, 1.62), MAT.chapa);
 
   // --- Cristales delantero y trasero ---
   add('parabrisas', prisma(
     [[0.8, 0.935, 0.96], [-0.8, 0.935, 0.96], [-0.68, 1.36, 0.2], [0.68, 1.36, 0.2]], 0.02), MAT.vidrio);
-  add('luneta', prisma(
-    [[0.68, 1.36, -0.92], [-0.68, 1.36, -0.92], [-0.8, 0.98, -1.54], [0.8, 0.98, -1.54]], 0.02), MAT.vidrio);
+  if (baul) {
+    add('luneta', prisma(
+      [[0.68, 1.36, -0.92], [-0.68, 1.36, -0.92], [-0.8, 0.98, -1.54], [0.8, 0.98, -1.54]], 0.02), MAT.vidrio);
+    add('tapa_baul', perfilX(
+      [[-1.55, 0.995], [-2.13, 0.975], [-2.16, 0.82], [-2.12, 0.82], [-2.1, 0.935], [-1.55, 0.955]],
+      0, 1.62), MAT.chapa);
+  } else {
+    add('luneta', prisma(
+      [[0.66, 1.36, -1.4], [-0.66, 1.36, -1.4], [-0.76, 1.0, R + 0.04], [0.76, 1.0, R + 0.04]], 0.02), MAT.vidrio);
+    add('porton_trasero', perfilX(
+      [[R + 0.06, 1.02], [R + 0.01, 0.99], [R - 0.02, 0.64], [R + 0.02, 0.64], [R + 0.04, 0.96], [R + 0.08, 0.99]],
+      0, 1.58), MAT.chapa);
+  }
 
   // --- Laterales (se modela el izquierdo y se espeja) ---
   par('guardabarros_del', perfilX(
@@ -208,40 +228,54 @@ function crearSedan() {
       [2.1, 0.31], [2.1, 0.56], [2.13, 0.69], [1.6, 0.795], [0.97, 0.91]],
     XL, 0.05), MAT.chapa);
 
+  const finPuertaDel = dosPuertas ? -0.45 : -0.11;
   par('puerta_del', perfilX(
-    [[0.95, 0.28], [-0.11, 0.28], [-0.11, 0.955], [0.95, 0.925]],
+    [[0.95, 0.28], [finPuertaDel, 0.28], [finPuertaDel, 0.96], [0.95, 0.925]],
     XL, 0.05), MAT.chapa);
 
-  par('puerta_tras', perfilX(
-    [[-0.13, 0.28], [-0.88, 0.28], [-0.88, 0.97], [-0.13, 0.955]],
-    XL, 0.05), MAT.chapa);
+  const finPuertaTras = baul ? -0.88 : -0.8;
+  if (!dosPuertas) {
+    par('puerta_tras', perfilX(
+      [[-0.13, 0.28], [finPuertaTras, 0.28], [finPuertaTras, 0.97], [-0.13, 0.955]],
+      XL, 0.05), MAT.chapa);
+  }
 
-  par('guardabarros_tras', perfilX(
-    [[-0.9, 0.31], [-0.9, 0.97], [-1.55, 0.99], [-2.11, 0.965], [-2.13, 0.64], [-2.11, 0.31],
-      [-1.69, 0.31], ...arco(RUEDA.zTras, RUEDA.y, ARCO, Math.PI, 0)],
+  const iniGuardTras = dosPuertas ? finPuertaDel - 0.02 : finPuertaTras - 0.02;
+  const arcoTrasIni = RUEDA.zTras - ARCO;
+  par('guardabarros_tras', perfilX(baul
+    ? [[iniGuardTras, 0.31], [iniGuardTras, 0.97], [-1.55, 0.99], [-2.11, 0.965], [-2.13, 0.64], [-2.11, 0.31],
+      [arcoTrasIni, 0.31], ...arco(RUEDA.zTras, RUEDA.y, ARCO, Math.PI, 0)]
+    : [[iniGuardTras, 0.31], [iniGuardTras, 0.97], [-1.4, 0.985], [R + 0.01, 0.975], [R - 0.01, 0.64], [R + 0.01, 0.31],
+      [arcoTrasIni, 0.31], ...arco(RUEDA.zTras, RUEDA.y, ARCO, Math.PI, 0)],
     XL, 0.05), MAT.chapa);
 
   par('zocalo', perfilX(
-    [[0.95, 0.2], [-0.88, 0.2], [-0.88, 0.28], [0.95, 0.28]],
+    [[0.95, 0.2], [RUEDA.zTras + ARCO + 0.02, 0.2], [RUEDA.zTras + ARCO + 0.02, 0.28], [0.95, 0.28]],
     XL - 0.005, 0.07), MAT.plastico);
 
   // Habitáculo lateral: plano inclinado (caída hacia adentro)
   const xH = (y) => 0.84 - ((y - 0.95) * 0.13) / 0.42;
   const P = (z, y) => [xH(y), y, z];
-  par('parante_a', prisma([P(0.95, 0.95), P(0.84, 0.97), P(0.13, 1.35), P(0.2, 1.37)].reverse(), 0.03), MAT.chapa);
-  par('ventanilla_del', prisma([P(0.83, 0.97), P(-0.09, 0.97), P(-0.09, 1.35), P(0.13, 1.35)].reverse(), 0.015), MAT.vidrio);
-  par('parante_b', prisma([P(-0.09, 0.96), P(-0.2, 0.96), P(-0.2, 1.36), P(-0.09, 1.36)].reverse(), 0.03), MAT.plastico);
-  par('ventanilla_tras', prisma([P(-0.2, 0.97), P(-1.24, 0.97), P(-0.86, 1.35), P(-0.2, 1.35)].reverse(), 0.015), MAT.vidrio);
-  par('parante_c', prisma([P(-1.24, 0.965), P(-1.54, 0.985), P(-0.92, 1.37), P(-0.86, 1.355)].reverse(), 0.03), MAT.chapa);
+  const lado = (nombre, pts, esp, m) => par(nombre, prisma(pts.map(([z, y]) => P(z, y)).reverse(), esp), m);
+  lado('parante_a', [[0.95, 0.95], [0.84, 0.97], [0.13, 1.35], [0.2, 1.37]], 0.03, MAT.chapa);
+  const b0 = dosPuertas ? -0.4 : -0.09; // inicio del parante B
+  const b1 = b0 - 0.11;
+  lado('ventanilla_del', [[0.83, 0.97], [b0, 0.97], [b0, 1.35], [0.13, 1.35]], 0.015, MAT.vidrio);
+  lado('parante_b', [[b0, 0.96], [b1, 0.96], [b1, 1.36], [b0, 1.36]], 0.03, MAT.plastico);
+  if (baul) {
+    lado('ventanilla_tras', [[b1, 0.97], [-1.24, 0.97], [-0.86, 1.35], [b1, 1.35]], 0.015, MAT.vidrio);
+    lado('parante_c', [[-1.24, 0.965], [-1.54, 0.985], [-0.92, 1.37], [-0.86, 1.355]], 0.03, MAT.chapa);
+  } else {
+    const c0 = dosPuertas ? -1.1 : -0.86; // fin de la ventanilla trasera
+    lado('ventanilla_tras', [[b1, 0.97], [c0, 0.97], [c0 - 0.05, 1.35], [b1, 1.35]], 0.015, MAT.vidrio);
+    lado('parante_c', [[c0, 0.965], [R + 0.08, 0.985], [-1.38, 1.37], [c0 - 0.05, 1.355]], 0.03, MAT.chapa);
+  }
 
   // Espejos retrovisores
-  const espejoIzq = new THREE.BufferGeometry();
-  {
-    const carcasa = caja(0.16, 0.11, 0.09, 0.95, 1.02, 0.8).toNonIndexed();
-    const brazo = caja(0.1, 0.04, 0.05, 0.86, 0.99, 0.82).toNonIndexed();
-    espejoIzq.copy(mergeGeos([carcasa, brazo]));
-  }
-  par('espejo', espejoIzq, MAT.plastico);
+  par('espejo', mergeGeos([
+    caja(0.16, 0.11, 0.09, 0.95, 1.02, 0.8).toNonIndexed(),
+    caja(0.1, 0.04, 0.05, 0.86, 0.99, 0.82).toNonIndexed(),
+  ]), MAT.plastico);
 
   // --- Frente ---
   add('paragolpes_del', perfilX(
@@ -254,12 +288,15 @@ function crearSedan() {
 
   // --- Cola ---
   add('paragolpes_tras', perfilX(
-    [[-2.06, 0.24], [-2.235, 0.26], [-2.28, 0.42], [-2.25, 0.62], [-2.06, 0.63]],
+    [[-2.06, 0.24], [-2.235, 0.26], [-2.28, 0.42], [-2.25, 0.62], [-2.06, 0.63]].map(([z, y]) => [z + dz, y]),
     0, 1.78, 0.02), MAT.plastico);
-  add('panel_trasero', caja(0.9, 0.2, 0.05, 0, 0.72, -2.12), MAT.chapa);
+  if (baul) add('panel_trasero', caja(0.9, 0.2, 0.05, 0, 0.72, -2.12), MAT.chapa);
   par('optica_tras', prisma(
-    [[0.45, 0.63, -2.15], [0.45, 0.81, -2.14], [0.83, 0.8, -2.1], [0.84, 0.64, -2.12]].reverse(), 0.05), MAT.opticaTras);
-  add('_patente_tras', caja(0.4, 0.11, 0.015, 0, 0.72, -2.148), MAT.patente);
+    (baul
+      ? [[0.45, 0.63, -2.15], [0.45, 0.81, -2.14], [0.83, 0.8, -2.1], [0.84, 0.64, -2.12]]
+      : [[0.52, 0.66, R - 0.045], [0.52, 0.9, R - 0.04], [0.81, 0.9, R - 0.01], [0.82, 0.66, R - 0.015]]
+    ).reverse(), 0.05), MAT.opticaTras);
+  add('_patente_tras', caja(0.4, 0.11, 0.015, 0, 0.72, baul ? -2.148 : R - 0.035), MAT.patente);
 
   // --- Ruedas (grupo: neumático + llanta) ---
   const rueda = (nombre, x, z) => {
@@ -321,5 +358,9 @@ async function exportar(objeto, archivo) {
   return piezas;
 }
 
-const piezasSedan = await exportar(crearSedan(), 'sedan.glb');
-if (process.argv.includes('--listar')) console.log(piezasSedan.join('\n'));
+const soloUno = process.argv.find((x) => x.startsWith('--solo='))?.slice(7);
+for (const tipo of Object.keys(CONFIG_AUTOS)) {
+  if (soloUno && soloUno !== tipo) continue;
+  const piezas = await exportar(crearAuto(tipo), `${tipo}.glb`);
+  if (process.argv.includes('--listar')) console.log('  ' + piezas.join(' '));
+}

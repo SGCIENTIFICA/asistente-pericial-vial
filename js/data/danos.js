@@ -171,3 +171,30 @@ export const OPUESTOS = {
   adelante_atras: 'atras_adelante', atras_adelante: 'adelante_atras',
   izq_der: 'der_izq', der_izq: 'izq_der',
 };
+
+/**
+ * Guía orientativa de magnitud de la deformación.
+ * El Instructivo no fija umbrales: este criterio es de redacción propia y se apoya
+ * en lo que el Anexo III pide medir ("describir en las tres dimensiones" y
+ * "tomar medidas de las deformaciones"), para que sea reproducible entre peritos.
+ */
+export const GUIA_MAGNITUD = {
+  fundamento: 'El Instructivo de Actuación no define niveles de magnitud. El Anexo III pide describir la deformación "en las tres dimensiones" y "tomar medidas de las deformaciones", por eso este criterio usa datos medibles (profundidad del hundimiento) y el compromiso de la estructura. Los valores son ORIENTATIVOS: prevalece el criterio del perito.',
+  niveles: {
+    leve: {
+      titulo: 'Leve',
+      criterio: 'Deformación superficial (hasta ~3 cm). La pieza conserva su forma general y puede repararse. No afecta piezas vecinas ni luces entre paneles.',
+      ejemplos: 'Abolladura chica en puerta; raspón con leve hundimiento en paragolpes.',
+    },
+    moderada: {
+      titulo: 'Moderada',
+      criterio: 'La pieza pierde su forma (~3 a 10 cm) o se rompe, y afecta piezas vecinas (luces entre paneles alteradas). No compromete la estructura ni el habitáculo.',
+      ejemplos: 'Paragolpes hundido con óptica rota; puerta hundida que cierra con dificultad.',
+    },
+    grave: {
+      titulo: 'Grave',
+      criterio: 'Hundimiento de más de ~10 cm o compromiso de la estructura: largueros, parantes, piso, techo, habitáculo o tren rodante. Pieza inutilizada.',
+      ejemplos: 'Frente "acordeonado" hasta el parabrisas; parante B hundido hacia el habitáculo; rueda desplazada.',
+    },
+  },
+};

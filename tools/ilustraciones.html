@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Catálogo de ilustraciones (desarrollo)</title>
+<style>body{margin:0;font:13px system-ui,sans-serif;background:#e9edf1}h2{margin:12px}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;padding:0 12px 12px}
+figure{margin:0;background:#fff;border-radius:8px;overflow:hidden}figcaption{padding:4px 8px;font-weight:600}svg{display:block;width:100%}</style></head>
+<body><div id="r"></div>
+<script type="module">
+// Herramienta de desarrollo: muestra todas las ilustraciones de referencia.
+import { ILU_DANOS, ILU_EVIDENCIAS, ILU_MAGNITUD } from '../js/data/ilustraciones.js';
+const r = document.getElementById('r');
+for (const [titulo, set] of [['Daños', ILU_DANOS], ['Magnitud', ILU_MAGNITUD], ['Evidencias', ILU_EVIDENCIAS]]) {
+  const figs = Object.entries(set).map(([k, f]) => `<figure>${f()}<figcaption>${k}</figcaption></figure>`).join('');
+  r.insertAdjacentHTML('beforeend', `<h2>${titulo}</h2><div class="g">${figs}</div>`);
+}
+document.title = 'listo';
+</script></body></html>

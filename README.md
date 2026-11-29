@@ -12,11 +12,15 @@ Ayuda memoria para peritos de Policía Científica que deben relevar un hecho de
 
 | Función | Detalle |
 |---|---|
-| Visor 3D | Modelos low-poly (`.glb`) con cada pieza separada. Girar no selecciona piezas: solo el toque. |
+| Visor 3D | Modelos low-poly (`.glb`): sedán, hatchback 3 y 5 puertas. Girar no selecciona piezas: solo el toque. Se pueden tocar **varias piezas** y registrar el daño una sola vez. Colores: rojo = seleccionada, naranja = impacto principal, amarillo = otros daños. |
+| Diccionario visual | Ilustración técnica propia (SVG) para cada tipo de daño y cada evidencia del Factor Ambiental, más una guía orientativa de magnitud (leve / moderada / grave). |
+| Cotejo | Diagrama de zonas dañadas de cada vehículo, compatibilidad de alturas y tipo de colisión con la clasificación del Instructivo (López-Muñiz Goñi): topetazo, alcance, embestida, raspado. |
+| Hechos | N° de acta, historial en el teléfono, exportación a `.txt` (PC / WhatsApp) y respaldo `.json`. |
 | Zona y sector automáticos | Según el punto tocado: frente y cola en *excéntrico izquierdo / concéntrico / excéntrico derecho*; laterales y techo en *sector inicial / medio / terminal* (Instructivo de Actuación, Anexos I y III). |
 | Daños | Tipo de daño (con definición y consejo práctico), origen (*impacto principal, secundario, inducido, por remoción, por acarreo, preexistente*), magnitud, sentido de la deformación y altura desde el piso. |
 | Varios vehículos | Un hecho con Área A, B, C… |
-| Factor Ambiental | Las 24 evidencias del A.R.A., con su definición. |
+| Factor Ambiental | Las 24 evidencias del A.R.A., con su definición e ilustración. |
+| Factor Vehicular | Recordatorio de VTV, RTO, sistemas (frenos, dirección, etc.) y estado de neumáticos. |
 | Acta | Texto en mayúsculas (opcional), botones Copiar, Compartir y PDF. |
 | Sugerencias | Motor de reglas: unidad embistente o embestida, impacto angular, colisión por alcance, perpendicular, frontal, roce lateral, posible vuelco. |
 | Sin internet | PWA instalable. Los datos quedan **solo en el teléfono**. |
@@ -35,6 +39,9 @@ js/data/                catálogos: piezas, daños, evidencias, vehículos
 modelos/*.glb           modelos 3D generados
 tools/generar-modelos.mjs  genera los .glb por código
 tools/visor-modelos.html   visor de desarrollo para revisar los modelos
+tools/ilustraciones.html   catálogo de todas las ilustraciones
+js/cotejo.js               diagrama de zonas y cotejo entre vehículos
+js/data/ilustraciones.js   ilustraciones SVG de daños, evidencias y magnitud
 vendor/three/           Three.js r160 (copia local para funcionar sin internet)
 sw.js, manifest.webmanifest  PWA
 ```

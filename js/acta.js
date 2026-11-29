@@ -2,8 +2,8 @@
 
 import { TIPOS_DANO, ORIGENES, SENTIDOS } from './data/danos.js';
 import { EVIDENCIAS } from './data/evidencias.js';
-import { VEHICULOS } from './data/vehiculos.js';
-import { ZONAS, SECTORES, resumenImpacto, sugerenciasVehiculo, sugerenciasHecho } from './reglas.js';
+import { VEHICULOS, VERIFICACIONES, NEUMATICOS } from './data/vehiculos.js';
+import { ZONAS, SECTORES, resumenImpacto, sugerenciasVehiculo, analizarHecho } from './reglas.js';
 
 const listar = (arr) => (arr.length <= 1 ? arr.join('') : `${arr.slice(0, -1).join(', ')} y ${arr.at(-1)}`);
 
@@ -47,6 +47,11 @@ function bloqueVehiculo(v) {
     v.datos.color && `COLOR ${v.datos.color}`,
   ].filter(Boolean);
   L.push(`ÁREA ${v.area} — ${datos.join(' · ')}`);
+  const vt = [];
+  if (v.datos.vtv) vt.push(`VTV: ${v.datos.vtv.toUpperCase()}`);
+  if (v.datos.rto) vt.push(`RTO: ${v.datos.rto.toUpperCase()}`);
+  if (v.datos.vto) vt.push(`FECHA DE VTO: ${v.datos.vto}`);
+  if (vt.length) L.push(vt.join(' · '));
   L.push('');
 
   const resumen = resumenImpacto(v.danos, cat);
@@ -76,6 +81,15 @@ function bloqueVehiculo(v) {
     L.push('');
   }
 
+  const verif = VERIFICACIONES.filter((x) => v.verif?.[x.id]).map((x) => `${x.nombre}: ${v.verif[x.id]}`);
+  const neum = NEUMATICOS.filter((x) => v.neumaticos?.[x.id]).map((x) => `${x.nombre.toLowerCase()}: ${v.neumaticos[x.id]}`);
+  if (verif.length || neum.length) {
+    L.push('VERIFICACIONES:');
+    verif.forEach((x) => L.push(`- ${x}.`));
+    if (neum.length) L.push(`- Estado de neumáticos: ${neum.join('; ')}.`);
+    L.push('');
+  }
+
   if (v.observaciones?.trim()) {
     L.push(`OBSERVACIONES: ${v.observaciones.trim()}`);
     L.push('');
@@ -85,7 +99,7 @@ function bloqueVehiculo(v) {
 
 export function generarActa(hecho, { incluirSugerencias = true } = {}) {
   const L = [];
-  L.push('BORRADOR PARA ACTA A.R.A. — FACTOR VEHICULAR');
+  L.push(`BORRADOR PARA ACTA A.R.A.${hecho.numeroActa ? ` N° ${hecho.numeroActa}` : ''} — FACTOR VEHICULAR`);
   L.push('(Ayuda memoria: verificar y transcribir según criterio pericial)');
   L.push('');
 
@@ -99,13 +113,22 @@ export function generarActa(hecho, { incluirSugerencias = true } = {}) {
     L.push('');
   }
 
+  const vehs = hecho.vehiculos.map((v) => ({ area: v.area, danos: v.danos, catalogo: VEHICULOS[v.tipo].piezas }));
+  const analisis = analizarHecho(vehs);
+  if (hecho.prefs?.incluirTipo && analisis.tipos.length) {
+    L.push('CONSIDERACIONES ACCIDENTOLÓGICAS — TIPO DE COLISIÓN (a criterio del perito):');
+    analisis.tipos.forEach((x) => L.push(`- ${x}`));
+    L.push('');
+  }
+
   let texto = L.join('\n').trim();
   if (hecho.prefs?.mayusculas) texto = texto.toLocaleUpperCase('es-AR');
 
   if (incluirSugerencias) {
     const sug = [
       ...hecho.vehiculos.flatMap((v) => sugerenciasVehiculo(v.danos, VEHICULOS[v.tipo].piezas).map((s) => `Vehículo ${v.area}: ${s}`)),
-      ...sugerenciasHecho(hecho.vehiculos.map((v) => ({ area: v.area, danos: v.danos, catalogo: VEHICULOS[v.tipo].piezas }))),
+      ...analisis.tipos,
+      ...analisis.alturas,
     ];
     return { texto, sugerencias: sug };
   }

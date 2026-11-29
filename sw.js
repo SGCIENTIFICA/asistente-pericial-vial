@@ -1,6 +1,6 @@
 // Service worker: guarda la app en el teléfono para que funcione sin internet.
 // Al publicar una versión nueva, cambiar VERSION para que se actualice la caché.
-const VERSION = 'apv-v0.2.0';
+const VERSION = 'apv-v0.3.0';
 const ARCHIVOS = [
   './',
   './index.html',
@@ -11,6 +11,8 @@ const ARCHIVOS = [
   './js/reglas.js',
   './js/acta.js',
   './js/almacen.js',
+  './js/cotejo.js',
+  './js/data/ilustraciones.js',
   './js/data/piezas.js',
   './js/data/danos.js',
   './js/data/evidencias.js',
@@ -20,6 +22,8 @@ const ARCHIVOS = [
   './vendor/three/addons/loaders/GLTFLoader.js',
   './vendor/three/addons/utils/BufferGeometryUtils.js',
   './modelos/sedan.glb',
+  './modelos/hatch5.glb',
+  './modelos/hatch3.glb',
   './icons/icon.svg',
   './icons/icon-192.png',
   './icons/icon-512.png',
@@ -37,19 +41,31 @@ self.addEventListener('activate', (e) => {
   );
 });
 
-// Primero la caché (funciona sin señal); si no está, se pide a la red y se guarda.
+// Red primero (así el teléfono recibe las actualizaciones); si no hay señal o la red
+// tarda más de 4 segundos, se usa la copia guardada en el teléfono.
+function conLimite(promesa, ms) {
+  return new Promise((ok, mal) => {
+    const t = setTimeout(() => mal(new Error('tiempo')), ms);
+    promesa.then((r) => { clearTimeout(t); ok(r); }, (e) => { clearTimeout(t); mal(e); });
+  });
+}
+
 self.addEventListener('fetch', (e) => {
-  if (e.request.method !== 'GET') return;
+  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
   e.respondWith(
-    caches.match(e.request, { ignoreSearch: true }).then((enCache) => {
-      if (enCache) return enCache;
-      return fetch(e.request).then((resp) => {
-        if (resp.ok && new URL(e.request.url).origin === location.origin) {
+    conLimite(fetch(e.request), 4000)
+      .then((resp) => {
+        if (resp.ok) {
           const copia = resp.clone();
           caches.open(VERSION).then((c) => c.put(e.request, copia));
         }
         return resp;
-      }).catch(() => (e.request.mode === 'navigate' ? caches.match('./index.html') : Response.error()));
-    }),
+      })
+      .catch(async () => {
+        const enCache = await caches.match(e.request, { ignoreSearch: true });
+        if (enCache) return enCache;
+        if (e.request.mode === 'navigate') return caches.match('./index.html');
+        return Response.error();
+      }),
   );
 });

@@ -5,8 +5,11 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { piezaDeObjeto } from './data/piezas.js';
 
-const COLOR_SELECCION = 0xe53935;
-const COLOR_DANADA = 0xf39c12;
+export const COLORES = {
+  seleccion: 0xe53935, // pieza tocada (en edición)
+  principal: 0xf39c12, // daño del impacto principal
+  otro: 0xf7dc6f, // otros daños (secundario, inducido, etc.)
+};
 
 const VISTAS = {
   '3/4': [5.2, 2.8, 5.8],
@@ -24,8 +27,8 @@ export class Visor3D {
     this.cache = new Map();
     this.modelo = null;
     this.catalogo = {};
-    this.seleccion = null;
-    this.danadas = new Set();
+    this.seleccion = new Set();
+    this.danadas = new Map();
 
     const r = (this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }));
     r.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -46,13 +49,11 @@ export class Visor3D {
     this.scene.add(piso);
     this.scene.add(this.#flechaFrente());
 
-    this.marcador = new THREE.Mesh(
-      new THREE.SphereGeometry(0.045, 12, 8),
-      new THREE.MeshBasicMaterial({ color: 0xffffff, depthTest: false }),
-    );
-    this.marcador.renderOrder = 10;
-    this.marcador.visible = false;
-    this.scene.add(this.marcador);
+    // Marcadores blancos en los puntos tocados
+    this.marcadores = new THREE.Group();
+    this.scene.add(this.marcadores);
+    this.geoMarcador = new THREE.SphereGeometry(0.045, 12, 8);
+    this.matMarcador = new THREE.MeshBasicMaterial({ color: 0xffffff, depthTest: false });
 
     this.camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
     this.controls = new OrbitControls(this.camera, r.domElement);
@@ -96,10 +97,8 @@ export class Visor3D {
     this.modelo = base;
     this.scene.add(base);
     this.limites = new THREE.Box3().setFromObject(base);
-    this.seleccion = null;
-    this.danadas = new Set();
-    this.marcador.visible = false;
-    this.#pintar();
+    this.seleccionar([]);
+    this.marcarDanadas(new Map());
   }
 
   vista(nombre) {
@@ -108,21 +107,23 @@ export class Visor3D {
     this.controls.update();
   }
 
-  /** Marca la pieza seleccionada (o null). */
-  seleccionar(id, punto = null) {
-    this.seleccion = id;
-    if (punto) {
-      this.marcador.position.copy(punto);
-      this.marcador.visible = true;
-    } else {
-      this.marcador.visible = false;
+  /** Marca las piezas seleccionadas: [{ id, punto }]. */
+  seleccionar(items) {
+    this.seleccion = new Set(items.map((i) => i.id));
+    this.marcadores.clear();
+    for (const { punto } of items) {
+      if (!punto) continue;
+      const m = new THREE.Mesh(this.geoMarcador, this.matMarcador);
+      m.renderOrder = 10;
+      m.position.set(punto.x, punto.y, punto.z);
+      this.marcadores.add(m);
     }
     this.#pintar();
   }
 
-  /** Piezas con daños registrados (se pintan de naranja). */
-  marcarDanadas(ids) {
-    this.danadas = new Set(ids);
+  /** Piezas con daños registrados: Map(id → 'principal' | 'otro'). */
+  marcarDanadas(mapa) {
+    this.danadas = mapa;
     this.#pintar();
   }
 
@@ -135,8 +136,8 @@ export class Visor3D {
       const original = o.userData.materialOriginal;
       if (o.material !== original) o.material.dispose();
       let color = null;
-      if (id && id === this.seleccion) color = COLOR_SELECCION;
-      else if (id && this.danadas.has(id)) color = COLOR_DANADA;
+      if (id && this.seleccion.has(id)) color = COLORES.seleccion;
+      else if (id && this.danadas.has(id)) color = COLORES[this.danadas.get(id)];
       if (color === null) {
         o.material = original;
       } else {

@@ -20,9 +20,9 @@
   <header class="barra">
     <div class="marca">
       <strong>Asistente Pericial Vial</strong>
-      <span>Ayuda memoria · Acta A.R.A.</span>
+      <span id="subtituloHecho">Ayuda memoria · Acta A.R.A.</span>
     </div>
-    <button class="btn-icono" id="btnNuevoHecho" title="Nuevo hecho">Nuevo hecho</button>
+    <button class="btn-icono" id="btnHechos" title="Hechos guardados, número de acta y exportar">📁 Hechos</button>
   </header>
 
   <nav class="vehiculos" id="tabsVehiculos" aria-label="Vehículos del hecho"></nav>
@@ -30,7 +30,12 @@
   <main class="layout">
     <section class="visor-wrap">
       <div id="visor" class="visor" aria-label="Visor 3D del vehículo"></div>
-      <div class="visor-ayuda" id="visorAyuda">Tocá una pieza · Arrastrá para girar · Pellizcá para acercar</div>
+      <div class="visor-ayuda" id="visorAyuda">Tocá una o varias piezas · Arrastrá para girar</div>
+      <div class="leyenda" aria-label="Referencias de color">
+        <span><i style="background:#e53935"></i>Seleccionada</span>
+        <span><i style="background:#f39c12"></i>Impacto principal</span>
+        <span><i style="background:#f7dc6f"></i>Otros daños</span>
+      </div>
       <div class="vistas" role="group" aria-label="Vistas rápidas">
         <button data-vista="frente">Frente</button>
         <button data-vista="izquierda">Izq.</button>
@@ -47,6 +52,7 @@
         <button role="tab" data-tab="danos" class="activa">Daños</button>
         <button role="tab" data-tab="vehiculo">Vehículo</button>
         <button role="tab" data-tab="evidencias">Evidencias</button>
+        <button role="tab" data-tab="cotejo">Cotejo</button>
         <button role="tab" data-tab="acta">Acta</button>
       </div>
 
@@ -54,24 +60,21 @@
       <div class="tab" id="tab-danos">
         <div id="sinPieza" class="vacio">
           <p><strong>👆 Tocá una pieza del vehículo</strong></p>
-          <p>La app calcula sola la <em>zona</em> y el <em>sector</em> del Acta A.R.A. según el punto que toques.</p>
+          <p>Podés tocar <em>varias</em> (ej.: paragolpes + óptica) y registrar el daño una sola vez. La app calcula la <em>zona</em> y el <em>sector</em> del Acta A.R.A. según el punto que toques.</p>
         </div>
 
         <form id="formDano" class="oculto" autocomplete="off">
           <div class="pieza-card">
-            <div>
-              <div class="pieza-nombre" id="piezaNombre">—</div>
-              <div class="pieza-zona" id="piezaZona">—</div>
+            <div class="pieza-info">
+              <div class="pieza-titulo" id="piezaTitulo">Piezas seleccionadas</div>
+              <div id="piezasSel" class="piezas-sel"></div>
+              <div class="pieza-zona" id="piezaZona">Tocá otra pieza para sumarla</div>
             </div>
             <button type="button" class="btn-sec chico" id="btnCancelarPieza">Cerrar</button>
           </div>
 
-          <label class="campo">Sector A.R.A.
-            <select id="selSector"></select>
-          </label>
-
           <fieldset class="campo">
-            <legend>Tipo de daño <small>(podés marcar varios · ⓘ = referencia)</small></legend>
+            <legend>Tipo de daño <small>(podés marcar varios · ⓘ = ilustración)</small></legend>
             <div class="chips" id="chipsTipos"></div>
           </fieldset>
 
@@ -80,24 +83,24 @@
             <div class="chips unico" id="chipsOrigen"></div>
           </fieldset>
 
-          <div class="grid-2">
-            <fieldset class="campo">
-              <legend>Magnitud</legend>
-              <div class="chips unico" id="chipsMagnitud"></div>
-            </fieldset>
-            <label class="campo">Altura desde el piso (cm)
-              <input type="number" id="inAltura" inputmode="numeric" min="0" max="400" placeholder="opcional">
-            </label>
-          </div>
+          <fieldset class="campo">
+            <legend>Magnitud <button type="button" class="enlace" id="btnGuiaMagnitud">¿Cómo la elijo?</button></legend>
+            <div class="chips unico" id="chipsMagnitud"></div>
+          </fieldset>
 
           <fieldset class="campo">
             <legend>Sentido de la deformación <small>(sugerido · hasta 2 si es oblicuo)</small></legend>
             <div class="chips" id="chipsSentido"></div>
           </fieldset>
 
-          <label class="campo">Observación
-            <input type="text" id="inObs" placeholder="Ej.: transferencia de pintura color rojo">
-          </label>
+          <div class="grid-2">
+            <label class="campo">Altura desde el piso (cm)
+              <input type="number" id="inAltura" inputmode="numeric" min="0" max="400" placeholder="opcional">
+            </label>
+            <label class="campo">Observación
+              <input type="text" id="inObs" placeholder="Ej.: pintura color rojo">
+            </label>
+          </div>
 
           <button type="submit" class="btn-pri" id="btnAgregar">➕ Agregar daño</button>
         </form>
@@ -113,11 +116,19 @@
           <select id="selTipo"></select>
         </label>
         <div class="grid-2">
-          <label class="campo">Marca <input type="text" id="inMarca" data-dato="marca"></label>
-          <label class="campo">Modelo <input type="text" id="inModelo" data-dato="modelo"></label>
-          <label class="campo">Patente <input type="text" id="inPatente" data-dato="patente" autocapitalize="characters"></label>
-          <label class="campo">Color <input type="text" id="inColor" data-dato="color"></label>
+          <label class="campo">Marca <input type="text" data-dato="marca"></label>
+          <label class="campo">Modelo <input type="text" data-dato="modelo"></label>
+          <label class="campo">Patente <input type="text" data-dato="patente" autocapitalize="characters"></label>
+          <label class="campo">Color <input type="text" data-dato="color"></label>
         </div>
+
+        <h3 class="subtitulo">Recordatorio del Factor Vehicular</h3>
+        <p class="nota">Tocá para marcar; tocá de nuevo para dejarlo sin dato.</p>
+        <div class="verif" id="verifDocs"></div>
+        <div class="verif" id="verifSistemas"></div>
+        <h4 class="mini">Estado de neumáticos</h4>
+        <div class="verif" id="verifNeumaticos"></div>
+
         <label class="campo">Observaciones del vehículo
           <textarea id="inObsVehiculo" rows="3" placeholder="Datos de interés para el Factor Vehicular"></textarea>
         </label>
@@ -126,16 +137,24 @@
 
       <!-- EVIDENCIAS -->
       <div class="tab oculto" id="tab-evidencias">
-        <p class="nota">Factor Ambiental del Acta A.R.A. Tocá ⓘ para ver la definición del Instructivo.</p>
+        <p class="nota">Factor Ambiental del Acta A.R.A. Tocá ⓘ para ver la ilustración y la definición del Instructivo.</p>
         <ul id="listaEvidencias" class="evidencias"></ul>
         <label class="campo">Observaciones
           <textarea id="inObsEvidencias" rows="3"></textarea>
         </label>
       </div>
 
+      <!-- COTEJO -->
+      <div class="tab oculto" id="tab-cotejo">
+        <p class="nota">Comparación de los vehículos del hecho: zonas dañadas (vista desde arriba, frente hacia arriba), compatibilidad de alturas y tipo de colisión sugerido.</p>
+        <div id="cotejoFichas" class="cotejo"></div>
+        <div id="cotejoAnalisis"></div>
+      </div>
+
       <!-- ACTA -->
       <div class="tab oculto" id="tab-acta">
         <label class="check"><input type="checkbox" id="chkMayus"> Texto en MAYÚSCULAS (como se transcribe al acta)</label>
+        <label class="check"><input type="checkbox" id="chkTipo"> Incluir "Tipo de colisión" sugerido (Consideraciones accidentológicas)</label>
         <div class="acciones">
           <button type="button" class="btn-pri" id="btnCopiar">📋 Copiar</button>
           <button type="button" class="btn-sec" id="btnCompartir">↗ Compartir</button>
@@ -153,12 +172,40 @@
     <form method="dialog">
       <h3 id="refTitulo">—</h3>
       <div id="refIlustracion" class="ilustracion"></div>
+      <div id="refExtra"></div>
       <p id="refDefinicion"></p>
       <p id="refConsejo" class="consejo"></p>
       <label class="check oculto" id="refNoMostrarWrap"><input type="checkbox" id="refNoMostrar"> No mostrar automáticamente al marcar</label>
       <div class="acciones">
         <button value="cancelar" class="btn-sec" id="refCancelar">Cancelar</button>
         <button value="aceptar" class="btn-pri" id="refAceptar">Coincide · Aceptar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Hechos: número de acta, historial y exportación -->
+  <dialog id="modalHechos" class="modal">
+    <form method="dialog">
+      <h3>📁 Hechos</h3>
+      <label class="campo">N° de Acta A.R.A. de este hecho
+        <input type="text" id="inNumeroActa" placeholder="Ej.: 4408-00001-2025" inputmode="numeric">
+      </label>
+      <div class="acciones col">
+        <button type="button" class="btn-pri" id="btnExportarTxt">📄 Exportar texto (.txt) para PC / WhatsApp</button>
+        <button type="button" class="btn-sec" id="btnGuardarHist">💾 Guardar en el historial</button>
+        <button type="button" class="btn-sec" id="btnNuevoHecho">➕ Nuevo hecho (guarda el actual)</button>
+      </div>
+      <h4 class="mini">Historial en este teléfono</h4>
+      <ul id="listaHistorial" class="lista historial"></ul>
+      <details class="avanzado">
+        <summary>Respaldo para pasar a otro teléfono</summary>
+        <div class="acciones col">
+          <button type="button" class="btn-sec" id="btnExportarJson">⬇ Descargar respaldo (.json)</button>
+          <label class="btn-sec archivo">⬆ Importar respaldo<input type="file" id="inImportar" accept=".json,application/json" hidden></label>
+        </div>
+      </details>
+      <div class="acciones">
+        <button value="cerrar" class="btn-sec">Cerrar</button>
       </div>
     </form>
   </dialog>
