@@ -227,9 +227,10 @@ body.editando { --visor-alto: 30vh; }
 /* Impresión / PDF: solo el texto del acta */
 @media print {
   body { display: block; height: auto; overflow: visible; background: #fff; }
-  .barra, .vehiculos, .visor-wrap, .pestanas, .tab:not(#tab-acta), .acciones, .check, .toast, dialog { display: none !important; }
-  .layout, .panel, #tab-acta { display: block !important; box-shadow: none; margin: 0; overflow: visible; }
-  .acta { border: 0; background: #fff; font-size: 11pt; }
+  .barra, .vehiculos, .visor-wrap, .pestanas, .tab:not(#tab-cierre), .toast, dialog { display: none !important; }
+  #tab-cierre > *:not(#textoActa) { display: none !important; }
+  .layout, .panel, #tab-cierre { display: block !important; box-shadow: none; margin: 0; padding: 0; overflow: visible; }
+  .acta { display: block !important; border: 0; background: #fff; font-size: 11pt; }
 }
 
 /* --- v0.3: leyenda, selección múltiple, verificaciones, cotejo, hechos --- */
@@ -326,3 +327,7 @@ body.modo-cierre .panel { margin-top: 0; border-radius: 0; }
 .solapa-cuerpo { padding: 0 10px 6px; border-top: 1px solid #f1f3f5; padding-top: 8px; }
 .solapa-cuerpo select { display: block; width: 100%; margin-top: 4px; padding: 8px; border: 1px solid var(--borde); border-radius: 8px; background: #fff; font-weight: 400; }
 #chipsOrigen .enlace { padding: 6px 4px; }
+
+@media (min-width: 900px) {
+  body.modo-cierre .panel { flex: 1 1 auto; max-width: 980px; margin: 0 auto; box-shadow: none; }
+}

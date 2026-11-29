@@ -74,6 +74,8 @@ async function cargarModelo() {
     aviso.textContent = 'No se pudo cargar el modelo 3D.';
   }
   pintarDanadas();
+  // Si se estaba editando un daño (p. ej. desde el Cierre), se restaura la selección
+  if (borrador) visor.seleccionar(borrador.piezas);
 }
 
 // ---------------------------------------------------------------------------
