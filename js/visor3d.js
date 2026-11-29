@@ -47,7 +47,9 @@ export class Visor3D {
     piso.rotation.x = -Math.PI / 2;
     piso.position.y = -0.001;
     this.scene.add(piso);
-    this.scene.add(this.#flechaFrente());
+    this.flecha = this.#flechaFrente();
+    this.scene.add(this.flecha);
+    this.escala = 1;
 
     // Marcadores blancos en los puntos tocados
     this.marcadores = new THREE.Group();
@@ -97,13 +99,26 @@ export class Visor3D {
     this.modelo = base;
     this.scene.add(base);
     this.limites = new THREE.Box3().setFromObject(base);
+    // La cámara y la flecha se ajustan al tamaño del vehículo (moto ≈ 2 m, camioneta ≈ 5,4 m)
+    const tam = this.limites.getSize(new THREE.Vector3());
+    this.escala = Math.max(tam.x, tam.z) / 4.6;
+    this.altoCentro = tam.y * 0.45;
+    this.controls.minDistance = 3 * this.escala;
+    this.controls.maxDistance = 14 * this.escala;
+    this.flecha.scale.setScalar(this.escala);
+    this.flecha.position.z = this.limites.max.z + 0.45 * this.escala;
+    this.geoMarcador = new THREE.SphereGeometry(0.045 * Math.max(this.escala, 0.6), 12, 8);
+    this.vista(this.ultimaVista || '3/4');
     this.seleccionar([]);
     this.marcarDanadas(new Map());
   }
 
   vista(nombre) {
-    this.camera.position.set(...(VISTAS[nombre] || VISTAS['3/4']));
-    this.controls.target.set(0, 0.6, 0);
+    this.ultimaVista = nombre;
+    const e = this.escala || 1;
+    const [x, y, z] = VISTAS[nombre] || VISTAS['3/4'];
+    this.camera.position.set(x * e, y * e, z * e);
+    this.controls.target.set(0, this.altoCentro ?? 0.6, 0);
     this.controls.update();
   }
 
@@ -178,7 +193,9 @@ export class Visor3D {
     for (const h of hits) {
       const pieza = piezaDeObjeto(h.object, this.catalogo);
       if (pieza) {
-        this.onPieza?.({ id: pieza.name, punto: h.point.clone() });
+        // Normal de la cara tocada en coordenadas del mundo (para piezas de zona 'auto')
+        const normal = h.face ? h.face.normal.clone().transformDirection(h.object.matrixWorld) : null;
+        this.onPieza?.({ id: pieza.name, punto: h.point.clone(), normal });
         return;
       }
       // La estructura interna no se selecciona pero bloquea el rayo (evita elegir

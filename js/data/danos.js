@@ -106,6 +106,24 @@ export const TIPOS_DANO = {
     definicion: 'Rueda corrida de su posición normal (alineación alterada, eje o parrilla de suspensión deformados). Indica un impacto severo en la zona del tren rodante.',
     consejo: 'Puede trabar la dirección: verificar antes de la prueba de dirección.',
   },
+  doblado: {
+    nombre: 'Doblado / torcedura',
+    texto: 'doblado (torcedura) de la pieza',
+    definicion: 'Deformación permanente de piezas tubulares o alargadas (manubrio, horquilla, manijas, posapiés, cuadro), que quedan curvadas o fuera de su eje.',
+    consejo: 'Indicar hacia dónde quedó doblada la pieza: señala el sentido de la fuerza (en motos, suele indicar el lado de la caída).',
+  },
+  fractura: {
+    nombre: 'Fractura / rotura de pieza',
+    texto: 'fractura de la pieza',
+    definicion: 'Rotura de piezas metálicas o rígidas (manijas, soportes, tapas de motor, posapiés). Puede presentar bordes irregulares o desprendimiento de fragmentos.',
+    consejo: 'Diferenciar una fractura reciente (superficie limpia y brillante) de una antigua (oxidada o sucia).',
+  },
+  desgarro_tapizado: {
+    nombre: 'Desgarro de tapizado',
+    texto: 'desgarro del tapizado',
+    definicion: 'Rotura o corte de la cubierta del asiento, generalmente por roce contra la calzada o por la acción de un objeto.',
+    consejo: 'Vincular con "Arrastre textil" o "Arrastres" si la moto se deslizó.',
+  },
 };
 
 /** Qué daños se ofrecen según el tipo de pieza. */
@@ -117,6 +135,8 @@ export const DANOS_POR_TIPO = {
   optica: ['rotura_optica', 'desplazamiento', 'faltante'],
   espejo: ['desplazamiento', 'fisura_plastico', 'excoriacion', 'transferencia_pintura', 'faltante'],
   rueda: ['neumatico_dano', 'llanta_deformada', 'tren_desplazado', 'excoriacion', 'transferencia_material'],
+  mecanico: ['doblado', 'fractura', 'excoriacion', 'surcos', 'transferencia_pintura', 'transferencia_material', 'desplazamiento', 'faltante'],
+  tapizado: ['desgarro_tapizado', 'excoriacion', 'transferencia_material'],
 };
 
 /**

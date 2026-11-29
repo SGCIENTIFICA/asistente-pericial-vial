@@ -41,6 +41,10 @@ controls.target.set(0, 0.6, 0); controls.update();
 const info = document.getElementById('info');
 new GLTFLoader().load(`../modelos/${q.get('m') || 'sedan'}.glb`, (g) => {
   scene.add(g.scene);
+  const tam = new THREE.Box3().setFromObject(g.scene).getSize(new THREE.Vector3());
+  const e = Math.max(tam.x, tam.z) / 4.6;
+  camera.position.multiplyScalar(e);
+  controls.target.set(0, tam.y * 0.45, 0); controls.update();
   const ray = new THREE.Raycaster(), p = new THREE.Vector2();
   addEventListener('pointermove', (e) => {
     p.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);

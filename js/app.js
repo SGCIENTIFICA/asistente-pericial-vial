@@ -1,7 +1,8 @@
 // Controlador principal de la interfaz.
 
 import { Visor3D } from './visor3d.js';
-import { VEHICULOS, VERIFICACIONES, NEUMATICOS, ESTADOS_NEUMATICO } from './data/vehiculos.js';
+import { VEHICULOS, VERIFICACIONES, NEUMATICOS, NEUMATICOS_MOTO, ESTADOS_NEUMATICO } from './data/vehiculos.js';
+import { zonaDesdeNormal } from './data/piezas.js';
 import { TIPOS_DANO, DANOS_POR_TIPO, ORIGENES, MAGNITUDES, SENTIDOS, OPUESTOS, GUIA_MAGNITUD } from './data/danos.js';
 import { EVIDENCIAS } from './data/evidencias.js';
 import { ILU_DANOS, ILU_EVIDENCIAS, ILU_MAGNITUD } from './data/ilustraciones.js';
@@ -107,8 +108,9 @@ function agregarVehiculo() {
 // ---------------------------------------------------------------------------
 // Formulario de daño (una o varias piezas)
 // ---------------------------------------------------------------------------
-function nuevaPieza(id, punto) {
-  const zona = catalogo()[id].zona;
+function nuevaPieza(id, punto, normal) {
+  let zona = catalogo()[id].zona;
+  if (zona === 'auto') zona = zonaDesdeNormal(normal);
   return { id, zona, sector: sectorDesdePunto(zona, punto, visor.limites), punto: punto ? { x: punto.x, y: punto.y, z: punto.z } : null };
 }
 
@@ -124,19 +126,19 @@ function sentidosDeZonas(piezas) {
   return s.slice(0, 2);
 }
 
-function elegirPieza({ id, punto }) {
+function elegirPieza({ id, punto, normal }) {
   if (!catalogo()[id]) return;
   if (borrador && !borrador.editId) {
     // Selección múltiple: tocar otra pieza la suma; tocar una ya elegida la quita
     const i = borrador.piezas.findIndex((p) => p.id === id);
     if (i >= 0) borrador.piezas.splice(i, 1);
-    else borrador.piezas.push(nuevaPieza(id, punto));
+    else borrador.piezas.push(nuevaPieza(id, punto, normal));
     if (!borrador.piezas.length) return cerrarPieza();
     if (borrador.sentidosAuto) borrador.sentidos = sentidosDeZonas(borrador.piezas);
   } else if (borrador?.editId) {
-    borrador.piezas = [nuevaPieza(id, punto)];
+    borrador.piezas = [nuevaPieza(id, punto, normal)];
   } else {
-    const p = nuevaPieza(id, punto);
+    const p = nuevaPieza(id, punto, normal);
     const principales = veh().danos.filter((d) => d.origen === 'principal');
     borrador = {
       editId: null,
@@ -225,8 +227,20 @@ function renderFormulario() {
       visor.seleccionar(borrador.piezas);
       renderFormulario();
     });
+    // Las piezas centrales (zona 'auto') permiten corregir la zona
+    let zonaEl = el('small', {}, ZONAS[p.zona].nombre);
+    if (cat[p.id].zona === 'auto') {
+      zonaEl = el('select', { className: 'sel-zona', title: 'Zona A.R.A.' },
+        ...Object.entries(ZONAS).map(([k, z]) => el('option', { value: k, selected: k === p.zona }, z.nombre)));
+      zonaEl.addEventListener('change', () => {
+        p.zona = zonaEl.value;
+        p.sector = Object.keys(SECTORES[ZONAS[p.zona].tipoSector])[1];
+        if (borrador.sentidosAuto) borrador.sentidos = sentidosDeZonas(borrador.piezas);
+        renderFormulario();
+      });
+    }
     return el('div', { className: 'pieza-fila' },
-      el('div', {}, el('strong', {}, cat[p.id].nombre), el('small', {}, ZONAS[p.zona].nombre)),
+      el('div', {}, el('strong', {}, cat[p.id].nombre), zonaEl),
       sel, borrador.piezas.length > 1 ? quitar : '');
   }));
 
@@ -396,9 +410,10 @@ function renderVehiculo() {
     filaOpciones('RTO', ['sí', 'no'], v.datos.rto, actualizar((x) => { v.datos.rto = x; })),
     el('label', { className: 'verif-fila' }, el('span', {}, 'Fecha de vto.'), vto),
   );
-  $('#verifSistemas').replaceChildren(...VERIFICACIONES.map((x) =>
+  const dosRuedas = !!VEHICULOS[v.tipo].dosRuedas;
+  $('#verifSistemas').replaceChildren(...VERIFICACIONES.filter((x) => !(dosRuedas && x.soloAutos)).map((x) =>
     filaOpciones(x.nombre, x.opciones, v.verif[x.id], actualizar((val) => { if (val) v.verif[x.id] = val; else delete v.verif[x.id]; }))));
-  $('#verifNeumaticos').replaceChildren(...NEUMATICOS.map((x) =>
+  $('#verifNeumaticos').replaceChildren(...(dosRuedas ? NEUMATICOS_MOTO : NEUMATICOS).map((x) =>
     filaOpciones(x.nombre, ESTADOS_NEUMATICO, v.neumaticos[x.id], actualizar((val) => { if (val) v.neumaticos[x.id] = val; else delete v.neumaticos[x.id]; }))));
 }
 

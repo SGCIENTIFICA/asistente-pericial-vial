@@ -282,3 +282,4 @@ body.editando .leyenda { display: none; }
 .avanzado { margin: 10px 0; font-size: 0.85rem; }
 .avanzado summary { cursor: pointer; color: var(--azul-2); }
 .pestanas button { font-size: 0.8rem; padding-left: 2px; padding-right: 2px; }
+.pieza-fila .sel-zona { display: block; margin-top: 3px; font-size: 0.74rem; padding: 3px; border: 1px solid var(--borde); border-radius: 6px; background: #fff; max-width: 100%; }

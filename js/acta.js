@@ -2,7 +2,7 @@
 
 import { TIPOS_DANO, ORIGENES, SENTIDOS } from './data/danos.js';
 import { EVIDENCIAS } from './data/evidencias.js';
-import { VEHICULOS, VERIFICACIONES, NEUMATICOS } from './data/vehiculos.js';
+import { VEHICULOS, VERIFICACIONES, NEUMATICOS, NEUMATICOS_MOTO } from './data/vehiculos.js';
 import { ZONAS, SECTORES, resumenImpacto, sugerenciasVehiculo, analizarHecho } from './reglas.js';
 
 const listar = (arr) => (arr.length <= 1 ? arr.join('') : `${arr.slice(0, -1).join(', ')} y ${arr.at(-1)}`);
@@ -82,7 +82,7 @@ function bloqueVehiculo(v) {
   }
 
   const verif = VERIFICACIONES.filter((x) => v.verif?.[x.id]).map((x) => `${x.nombre}: ${v.verif[x.id]}`);
-  const neum = NEUMATICOS.filter((x) => v.neumaticos?.[x.id]).map((x) => `${x.nombre.toLowerCase()}: ${v.neumaticos[x.id]}`);
+  const neum = [...NEUMATICOS, ...NEUMATICOS_MOTO].filter((x) => v.neumaticos?.[x.id]).map((x) => `${x.nombre.toLowerCase()}: ${v.neumaticos[x.id]}`);
   if (verif.length || neum.length) {
     L.push('VERIFICACIONES:');
     verif.forEach((x) => L.push(`- ${x}.`));

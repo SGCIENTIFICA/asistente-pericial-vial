@@ -8,7 +8,7 @@ export const ZONAS = {
   posterior: { nombre: 'Parte posterior', acta: 'PARTE POSTERIOR', tipoSector: 'lado' },
   lateral_izq: { nombre: 'Lateral izquierdo', acta: 'LATERAL IZQUIERDO', tipoSector: 'tramo' },
   lateral_der: { nombre: 'Lateral derecho', acta: 'LATERAL DERECHO', tipoSector: 'tramo' },
-  superior: { nombre: 'Techo (superior)', acta: 'TECHO', tipoSector: 'tramo' },
+  superior: { nombre: 'Superior (techo)', acta: 'PARTE SUPERIOR (TECHO)', tipoSector: 'tramo' },
 };
 
 export const SECTORES = {
@@ -120,6 +120,15 @@ export function sugerenciasVehiculo(danos, catalogo) {
   else if (c.po) s.push('Daño principal posterior: compatible con unidad EMBESTIDA desde atrás (colisión por alcance).');
   else if (c.li || c.ld) s.push(`Daño principal en el lateral ${c.li ? 'izquierdo' : 'derecho'}: compatible con unidad EMBESTIDA lateralmente.`);
 
+  // Vehículos de dos ruedas: raspones de un solo lado = caída sobre ese lado (Instructivo, 1.5 "Caída")
+  if ('manubrio' in catalogo) {
+    const roce = ['excoriacion', 'surcos', 'doblado'];
+    const lados = { lateral_izq: 0, lateral_der: 0 };
+    danos.forEach((d) => { if (d.zona in lados && d.tipos.some((t) => roce.includes(t))) lados[d.zona]++; });
+    if (lados.lateral_izq && !lados.lateral_der) s.push('Raspones/doblados solo del lado izquierdo: compatible con CAÍDA sobre el lateral izquierdo. Verificar "Arrastre metálico" en la calzada.');
+    if (lados.lateral_der && !lados.lateral_izq) s.push('Raspones/doblados solo del lado derecho: compatible con CAÍDA sobre el lateral derecho. Verificar "Arrastre metálico" en la calzada.');
+  }
+
   const soloRoce = danos.filter((d) => d.origen === 'principal')
     .every((d) => d.tipos.every((t) => ['excoriacion', 'surcos', 'transferencia_pintura', 'transferencia_material'].includes(t)));
   if (soloRoce && (c.li || c.ld)) s.push('Solo hay daños superficiales en el lateral: evaluar un RASPADO.');
@@ -174,7 +183,8 @@ export function analizarHecho(vehiculos) {
   if (vehiculos.length === 1 && conDano.length === 1) {
     const { c, area } = conDano[0];
     if (c.fr) tipos.push(`Vehículo ${area}: daño frontal sin otro vehículo registrado — evaluar CHOQUE contra obstáculo fijo o ATROPELLO.`);
-    if ((c.li || c.ld) && !c.fr && !c.po) tipos.push(`Vehículo ${area}: evaluar RASPADO contra obstáculo fijo.`);
+    const dosRuedas = 'manubrio' in vehiculos[0].catalogo;
+    if ((c.li || c.ld) && !c.fr && !c.po) tipos.push(dosRuedas ? `Vehículo ${area}: evaluar CAÍDA (vehículo de dos ruedas).` : `Vehículo ${area}: evaluar RASPADO contra obstáculo fijo.`);
   }
 
   for (let i = 0; i < conDano.length; i++) {

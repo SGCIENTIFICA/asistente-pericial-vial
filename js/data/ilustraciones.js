@@ -171,6 +171,29 @@ export const ILU_DANOS = {
     ${fl(66, 34, 106, 62, C.azul)}${t(232, 60, 'aro', { s: 11, c: C.dano })}${t(232, 74, 'aplastado', { s: 11, c: C.dano })}
     ${t(150, 196, 'Aro deformado (frecuente al golpear el cordón)', { s: 11 })}`),
 
+  doblado: () => svg(`
+    ${t(150, 20, 'Pieza tubular fuera de su eje (ej.: manubrio)')}
+    ${linea('30,90 270,90', C.suave, 10, 'stroke-dasharray="10 8" opacity=".5"')}
+    <path d="M30 90 L150 90 Q205 92 262 140" fill="none" stroke="${C.linea}" stroke-width="10" stroke-linecap="round"/>
+    <path d="M168 91 Q210 96 262 140" fill="none" stroke="${C.dano}" stroke-width="10" stroke-linecap="round"/>
+    ${fl(250, 56, 250, 110)}${t(248, 48, 'fuerza', { s: 10, c: C.azul })}
+    ${t(150, 186, 'Indicar hacia dónde quedó doblada', { s: 11.5 })}`),
+
+  fractura: () => svg(`
+    ${t(150, 20, 'Ej.: manija de freno / embrague')}
+    <rect x="30" y="80" width="80" height="26" rx="8" fill="#8e989f" stroke="${C.linea}" stroke-width="2"/>
+    ${poli('110,80 150,80 140,88 152,96 138,106 110,106', '#8e989f', C.linea, 2)}
+    ${poli('170,86 182,94 170,102 184,110 260,128 268,112 192,84', '#8e989f', C.linea, 2)}
+    ${linea('150,80 140,88 152,96 138,106', C.dano, 3)}${linea('170,86 182,94 170,102 184,110', C.dano, 3)}
+    ${t(150, 160, 'superficie limpia y brillante = rotura reciente', { s: 10.5, c: C.suave, w: 500 })}
+    ${t(150, 186, 'Pieza rota en dos o más partes', { s: 11.5 })}`),
+
+  desgarro_tapizado: () => svg(`
+    <path d="M30 120 Q40 70 120 64 L250 60 Q275 62 272 90 L268 120 Z" fill="#20262b" stroke="${C.linea}" stroke-width="2"/>
+    ${poli('120,80 150,74 190,82 176,90 200,98 150,100 126,94', '#c9b28c', C.dano, 2)}
+    ${[0, 1, 2, 3, 4].map((i) => linea(`${60 + i * 40},140 ${80 + i * 40},146`, '#9aa5ae', 2)).join('')}
+    ${t(150, 186, 'Corte o rotura de la cubierta del asiento', { s: 11.5 })}`),
+
   tren_desplazado: () => svg(`
     ${t(150, 18, 'Vista desde arriba (eje delantero)')}
     <rect x="70" y="92" width="160" height="10" fill="#6d767e"/>

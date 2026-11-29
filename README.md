@@ -12,7 +12,7 @@ Ayuda memoria para peritos de Policía Científica que deben relevar un hecho de
 
 | Función | Detalle |
 |---|---|
-| Visor 3D | Modelos low-poly (`.glb`): sedán, hatchback 3 y 5 puertas. Girar no selecciona piezas: solo el toque. Se pueden tocar **varias piezas** y registrar el daño una sola vez. Colores: rojo = seleccionada, naranja = impacto principal, amarillo = otros daños. |
+| Visor 3D | Modelos low-poly (`.glb`): sedán, hatchback 3 y 5 puertas, camioneta pick-up doble cabina y motocicleta. En las piezas centrales de la moto (tanque, motor, horquilla…) la zona se deduce de la cara tocada. Girar no selecciona piezas: solo el toque. Se pueden tocar **varias piezas** y registrar el daño una sola vez. Colores: rojo = seleccionada, naranja = impacto principal, amarillo = otros daños. |
 | Diccionario visual | Ilustración técnica propia (SVG) para cada tipo de daño y cada evidencia del Factor Ambiental, más una guía orientativa de magnitud (leve / moderada / grave). |
 | Cotejo | Diagrama de zonas dañadas de cada vehículo, compatibilidad de alturas y tipo de colisión con la clasificación del Instructivo (López-Muñiz Goñi): topetazo, alcance, embestida, raspado. |
 | Hechos | N° de acta, historial en el teléfono, exportación a `.txt` (PC / WhatsApp) y respaldo `.json`. |
