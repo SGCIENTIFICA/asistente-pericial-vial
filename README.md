@@ -1,0 +1,59 @@
+# Asistente Pericial Vial 3D
+
+Ayuda memoria para peritos de Policía Científica que deben relevar un hecho de tránsito sin ser especialistas en accidentología vial. Sirve para:
+
+- describir los daños de cada vehículo tocando la pieza en un modelo 3D;
+- usar la terminología y la sectorización del **Acta de Relevamiento Accidentológico (A.R.A.)**;
+- generar un borrador de texto listo para transcribir al acta.
+
+> **Alcance:** es una herramienta de apoyo. No reemplaza el criterio del perito y las sugerencias de dinámica son hipótesis a verificar.
+
+## Funciones
+
+| Función | Detalle |
+|---|---|
+| Visor 3D | Modelos low-poly (`.glb`) con cada pieza separada. Girar no selecciona piezas: solo el toque. |
+| Zona y sector automáticos | Según el punto tocado: frente y cola en *excéntrico izquierdo / concéntrico / excéntrico derecho*; laterales y techo en *sector inicial / medio / terminal* (Instructivo de Actuación, Anexos I y III). |
+| Daños | Tipo de daño (con definición y consejo práctico), origen (*impacto principal, secundario, inducido, por remoción, por acarreo, preexistente*), magnitud, sentido de la deformación y altura desde el piso. |
+| Varios vehículos | Un hecho con Área A, B, C… |
+| Factor Ambiental | Las 24 evidencias del A.R.A., con su definición. |
+| Acta | Texto en mayúsculas (opcional), botones Copiar, Compartir y PDF. |
+| Sugerencias | Motor de reglas: unidad embistente o embestida, impacto angular, colisión por alcance, perpendicular, frontal, roce lateral, posible vuelco. |
+| Sin internet | PWA instalable. Los datos quedan **solo en el teléfono**. |
+
+## Estructura
+
+```
+index.html              interfaz
+css/app.css             estilos (mobile-first)
+js/app.js               controlador de la interfaz
+js/visor3d.js           Three.js: carga del modelo, toque y resaltado
+js/reglas.js            zona/sector A.R.A., sentido sugerido, dinámica probable
+js/acta.js              generación del texto del acta
+js/almacen.js           guardado local en el teléfono
+js/data/                catálogos: piezas, daños, evidencias, vehículos
+modelos/*.glb           modelos 3D generados
+tools/generar-modelos.mjs  genera los .glb por código
+tools/visor-modelos.html   visor de desarrollo para revisar los modelos
+vendor/three/           Three.js r160 (copia local para funcionar sin internet)
+sw.js, manifest.webmanifest  PWA
+```
+
+## Desarrollo
+
+```bash
+npm install          # solo para regenerar modelos o actualizar vendor/
+npm run modelos      # regenera modelos/*.glb
+npm run serve        # http://localhost:8080
+```
+
+### Reemplazar un modelo por uno hecho en Blender
+
+Ejes: **+Z = frente**, **+Y = arriba**, **+X = lado izquierdo** (lado del conductor). Cada pieza debe ser un objeto separado con el **mismo nombre** que su clave en `js/data/piezas.js` (por ejemplo `puerta_del_izq`, `capot`, `paragolpes_del`). Las mallas cuyo nombre empieza con `_` no se pueden seleccionar. Peso objetivo: menos de 2 MB.
+
+Al publicar cambios, subir `VERSION` en `sw.js` para que los teléfonos actualicen la app.
+
+## Fuentes
+
+- Instructivo de Actuación — Accidentología Vial (RSPC-DC-IAAV, 2023), Superintendencia de Policía Científica, Policía de la Provincia de Buenos Aires.
+- Ley Nacional de Tránsito 24.449.

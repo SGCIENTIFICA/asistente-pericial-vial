@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visor de modelos (desarrollo)</title>
+<style>
+  html,body{margin:0;height:100%;background:#1b232b;color:#eee;font:14px system-ui,sans-serif}
+  #info{position:fixed;top:8px;left:8px;background:#0008;padding:6px 10px;border-radius:6px}
+</style>
+<script type="importmap">
+{ "imports": { "three": "../vendor/three/three.module.min.js", "three/addons/": "../vendor/three/addons/" } }
+</script>
+</head>
+<body>
+<div id="info">Pasá el mouse sobre una pieza</div>
+<script type="module">
+// Herramienta de desarrollo: muestra un modelo .glb y el nombre de cada malla.
+// Uso: /tools/visor-modelos.html?m=sedan&vista=34
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+const q = new URLSearchParams(location.search);
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(devicePixelRatio);
+renderer.setSize(innerWidth, innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x1b232b);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x3a4652, 2.2));
+const sol = new THREE.DirectionalLight(0xffffff, 2.2); sol.position.set(4, 8, 6); scene.add(sol);
+const piso = new THREE.Mesh(new THREE.CircleGeometry(4, 48), new THREE.MeshStandardMaterial({ color: 0x2a343e }));
+piso.rotation.x = -Math.PI / 2; scene.add(piso);
+const camera = new THREE.PerspectiveCamera(35, innerWidth / innerHeight, 0.1, 100);
+const vistas = { '34': [5.2, 2.6, 5.6], 'frente': [0, 1.2, 7], 'cola': [0, 1.2, -7], 'izq': [7, 1.2, 0], 'der': [-7, 1.2, 0], 'arriba': [0.01, 8, 0.01], '34t': [-5.2, 2.6, -5.6] };
+camera.position.set(...(vistas[q.get('vista')] || vistas['34']));
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 0.6, 0); controls.update();
+const info = document.getElementById('info');
+new GLTFLoader().load(`../modelos/${q.get('m') || 'sedan'}.glb`, (g) => {
+  scene.add(g.scene);
+  const ray = new THREE.Raycaster(), p = new THREE.Vector2();
+  addEventListener('pointermove', (e) => {
+    p.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+    ray.setFromCamera(p, camera);
+    const h = ray.intersectObject(g.scene, true)[0];
+    info.textContent = h ? h.object.name : '—';
+  });
+  document.title = 'listo';
+});
+(function loop() { requestAnimationFrame(loop); renderer.render(scene, camera); })();
+</script>
+</body>
+</html>

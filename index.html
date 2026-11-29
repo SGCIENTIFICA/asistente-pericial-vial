@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#14324f">
+  <meta name="description" content="Ayuda memoria para la descripción de daños en vehículos y el borrador del Acta A.R.A.">
+  <title>Asistente Pericial Vial</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Pericial Vial">
+  <link rel="stylesheet" href="css/app.css">
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three/three.module.min.js", "three/addons/": "./vendor/three/addons/" } }
+  </script>
+</head>
+<body>
+  <header class="barra">
+    <div class="marca">
+      <strong>Asistente Pericial Vial</strong>
+      <span>Ayuda memoria · Acta A.R.A.</span>
+    </div>
+    <button class="btn-icono" id="btnNuevoHecho" title="Nuevo hecho">Nuevo hecho</button>
+  </header>
+
+  <nav class="vehiculos" id="tabsVehiculos" aria-label="Vehículos del hecho"></nav>
+
+  <main class="layout">
+    <section class="visor-wrap">
+      <div id="visor" class="visor" aria-label="Visor 3D del vehículo"></div>
+      <div class="visor-ayuda" id="visorAyuda">Tocá una pieza · Arrastrá para girar · Pellizcá para acercar</div>
+      <div class="vistas" role="group" aria-label="Vistas rápidas">
+        <button data-vista="frente">Frente</button>
+        <button data-vista="izquierda">Izq.</button>
+        <button data-vista="3/4">3/4</button>
+        <button data-vista="derecha">Der.</button>
+        <button data-vista="cola">Cola</button>
+        <button data-vista="arriba">Techo</button>
+      </div>
+      <div class="cargando" id="cargando">Cargando modelo…</div>
+    </section>
+
+    <section class="panel">
+      <div class="pestanas" role="tablist">
+        <button role="tab" data-tab="danos" class="activa">Daños</button>
+        <button role="tab" data-tab="vehiculo">Vehículo</button>
+        <button role="tab" data-tab="evidencias">Evidencias</button>
+        <button role="tab" data-tab="acta">Acta</button>
+      </div>
+
+      <!-- DAÑOS -->
+      <div class="tab" id="tab-danos">
+        <div id="sinPieza" class="vacio">
+          <p><strong>👆 Tocá una pieza del vehículo</strong></p>
+          <p>La app calcula sola la <em>zona</em> y el <em>sector</em> del Acta A.R.A. según el punto que toques.</p>
+        </div>
+
+        <form id="formDano" class="oculto" autocomplete="off">
+          <div class="pieza-card">
+            <div>
+              <div class="pieza-nombre" id="piezaNombre">—</div>
+              <div class="pieza-zona" id="piezaZona">—</div>
+            </div>
+            <button type="button" class="btn-sec chico" id="btnCancelarPieza">Cerrar</button>
+          </div>
+
+          <label class="campo">Sector A.R.A.
+            <select id="selSector"></select>
+          </label>
+
+          <fieldset class="campo">
+            <legend>Tipo de daño <small>(podés marcar varios · ⓘ = referencia)</small></legend>
+            <div class="chips" id="chipsTipos"></div>
+          </fieldset>
+
+          <fieldset class="campo">
+            <legend>Origen del daño</legend>
+            <div class="chips unico" id="chipsOrigen"></div>
+          </fieldset>
+
+          <div class="grid-2">
+            <fieldset class="campo">
+              <legend>Magnitud</legend>
+              <div class="chips unico" id="chipsMagnitud"></div>
+            </fieldset>
+            <label class="campo">Altura desde el piso (cm)
+              <input type="number" id="inAltura" inputmode="numeric" min="0" max="400" placeholder="opcional">
+            </label>
+          </div>
+
+          <fieldset class="campo">
+            <legend>Sentido de la deformación <small>(sugerido · hasta 2 si es oblicuo)</small></legend>
+            <div class="chips" id="chipsSentido"></div>
+          </fieldset>
+
+          <label class="campo">Observación
+            <input type="text" id="inObs" placeholder="Ej.: transferencia de pintura color rojo">
+          </label>
+
+          <button type="submit" class="btn-pri" id="btnAgregar">➕ Agregar daño</button>
+        </form>
+
+        <h3 class="subtitulo">Daños registrados — <span id="areaActual">Área A</span></h3>
+        <div id="sugerencias" class="sugerencias oculto"></div>
+        <ul id="listaDanos" class="lista"></ul>
+      </div>
+
+      <!-- VEHÍCULO -->
+      <div class="tab oculto" id="tab-vehiculo">
+        <label class="campo">Tipo de vehículo
+          <select id="selTipo"></select>
+        </label>
+        <div class="grid-2">
+          <label class="campo">Marca <input type="text" id="inMarca" data-dato="marca"></label>
+          <label class="campo">Modelo <input type="text" id="inModelo" data-dato="modelo"></label>
+          <label class="campo">Patente <input type="text" id="inPatente" data-dato="patente" autocapitalize="characters"></label>
+          <label class="campo">Color <input type="text" id="inColor" data-dato="color"></label>
+        </div>
+        <label class="campo">Observaciones del vehículo
+          <textarea id="inObsVehiculo" rows="3" placeholder="Datos de interés para el Factor Vehicular"></textarea>
+        </label>
+        <button type="button" class="btn-peligro" id="btnQuitarVehiculo">Quitar este vehículo</button>
+      </div>
+
+      <!-- EVIDENCIAS -->
+      <div class="tab oculto" id="tab-evidencias">
+        <p class="nota">Factor Ambiental del Acta A.R.A. Tocá ⓘ para ver la definición del Instructivo.</p>
+        <ul id="listaEvidencias" class="evidencias"></ul>
+        <label class="campo">Observaciones
+          <textarea id="inObsEvidencias" rows="3"></textarea>
+        </label>
+      </div>
+
+      <!-- ACTA -->
+      <div class="tab oculto" id="tab-acta">
+        <label class="check"><input type="checkbox" id="chkMayus"> Texto en MAYÚSCULAS (como se transcribe al acta)</label>
+        <div class="acciones">
+          <button type="button" class="btn-pri" id="btnCopiar">📋 Copiar</button>
+          <button type="button" class="btn-sec" id="btnCompartir">↗ Compartir</button>
+          <button type="button" class="btn-sec" id="btnPdf">🖨 PDF</button>
+        </div>
+        <pre id="textoActa" class="acta"></pre>
+        <div id="sugerenciasActa" class="sugerencias oculto"></div>
+        <p class="nota legal">Herramienta de apoyo. No reemplaza el criterio del perito: las sugerencias son hipótesis a verificar.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Referencia de un daño o evidencia -->
+  <dialog id="modalRef" class="modal">
+    <form method="dialog">
+      <h3 id="refTitulo">—</h3>
+      <div id="refIlustracion" class="ilustracion"></div>
+      <p id="refDefinicion"></p>
+      <p id="refConsejo" class="consejo"></p>
+      <label class="check oculto" id="refNoMostrarWrap"><input type="checkbox" id="refNoMostrar"> No mostrar automáticamente al marcar</label>
+      <div class="acciones">
+        <button value="cancelar" class="btn-sec" id="refCancelar">Cancelar</button>
+        <button value="aceptar" class="btn-pri" id="refAceptar">Coincide · Aceptar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

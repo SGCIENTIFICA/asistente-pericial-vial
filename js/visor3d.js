@@ -1,0 +1,204 @@
+// Visor 3D: carga el modelo .glb, detecta el toque sobre una pieza y la resalta.
+
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { piezaDeObjeto } from './data/piezas.js';
+
+const COLOR_SELECCION = 0xe53935;
+const COLOR_DANADA = 0xf39c12;
+
+const VISTAS = {
+  '3/4': [5.2, 2.8, 5.8],
+  frente: [0, 1.4, 7.2],
+  izquierda: [7.4, 1.4, 0],
+  derecha: [-7.4, 1.4, 0],
+  cola: [0, 1.4, -7.2],
+  arriba: [0.01, 8.5, 0.6],
+};
+
+export class Visor3D {
+  constructor(contenedor, { onPieza } = {}) {
+    this.contenedor = contenedor;
+    this.onPieza = onPieza;
+    this.cache = new Map();
+    this.modelo = null;
+    this.catalogo = {};
+    this.seleccion = null;
+    this.danadas = new Set();
+
+    const r = (this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }));
+    r.setPixelRatio(Math.min(devicePixelRatio, 2));
+    r.outputColorSpace = THREE.SRGBColorSpace;
+    contenedor.appendChild(r.domElement);
+
+    this.scene = new THREE.Scene();
+    this.scene.add(new THREE.HemisphereLight(0xffffff, 0x3a4652, 2.3));
+    const sol = new THREE.DirectionalLight(0xffffff, 2.1);
+    sol.position.set(4, 8, 6);
+    this.scene.add(sol);
+    const piso = new THREE.Mesh(
+      new THREE.CircleGeometry(4.2, 48),
+      new THREE.MeshStandardMaterial({ color: 0x2a343e, roughness: 1 }),
+    );
+    piso.rotation.x = -Math.PI / 2;
+    piso.position.y = -0.001;
+    this.scene.add(piso);
+    this.scene.add(this.#flechaFrente());
+
+    this.marcador = new THREE.Mesh(
+      new THREE.SphereGeometry(0.045, 12, 8),
+      new THREE.MeshBasicMaterial({ color: 0xffffff, depthTest: false }),
+    );
+    this.marcador.renderOrder = 10;
+    this.marcador.visible = false;
+    this.scene.add(this.marcador);
+
+    this.camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
+    this.controls = new OrbitControls(this.camera, r.domElement);
+    this.controls.enableDamping = true;
+    this.controls.maxPolarAngle = Math.PI / 2 - 0.02;
+    this.controls.minDistance = 3;
+    this.controls.maxDistance = 14;
+    this.controls.enablePan = false;
+    this.vista('3/4');
+
+    this.#escucharToques();
+    new ResizeObserver(() => this.#ajustar()).observe(contenedor);
+    this.#ajustar();
+    this.#loop();
+  }
+
+  /** Flecha en el piso que indica el FRENTE del vehículo. */
+  #flechaFrente() {
+    const s = new THREE.Shape();
+    s.moveTo(0, 0.35); s.lineTo(0.22, 0); s.lineTo(0.08, 0); s.lineTo(0.08, -0.2);
+    s.lineTo(-0.08, -0.2); s.lineTo(-0.08, 0); s.lineTo(-0.22, 0); s.closePath();
+    const m = new THREE.Mesh(new THREE.ShapeGeometry(s), new THREE.MeshBasicMaterial({ color: 0x5dade2 }));
+    m.rotation.x = -Math.PI / 2;
+    m.position.set(0, 0.002, 2.75);
+    m.name = '_frente';
+    return m;
+  }
+
+  async cargar(url, catalogo) {
+    this.catalogo = catalogo;
+    if (this.modelo) this.scene.remove(this.modelo);
+    let base = this.cache.get(url);
+    if (!base) {
+      const gltf = await new GLTFLoader().loadAsync(url);
+      base = gltf.scene;
+      base.traverse((o) => {
+        if (o.isMesh) o.userData.materialOriginal = o.material;
+      });
+      this.cache.set(url, base);
+    }
+    this.modelo = base;
+    this.scene.add(base);
+    this.limites = new THREE.Box3().setFromObject(base);
+    this.seleccion = null;
+    this.danadas = new Set();
+    this.marcador.visible = false;
+    this.#pintar();
+  }
+
+  vista(nombre) {
+    this.camera.position.set(...(VISTAS[nombre] || VISTAS['3/4']));
+    this.controls.target.set(0, 0.6, 0);
+    this.controls.update();
+  }
+
+  /** Marca la pieza seleccionada (o null). */
+  seleccionar(id, punto = null) {
+    this.seleccion = id;
+    if (punto) {
+      this.marcador.position.copy(punto);
+      this.marcador.visible = true;
+    } else {
+      this.marcador.visible = false;
+    }
+    this.#pintar();
+  }
+
+  /** Piezas con daños registrados (se pintan de naranja). */
+  marcarDanadas(ids) {
+    this.danadas = new Set(ids);
+    this.#pintar();
+  }
+
+  #pintar() {
+    if (!this.modelo) return;
+    this.modelo.traverse((o) => {
+      if (!o.isMesh) return;
+      const pieza = piezaDeObjeto(o, this.catalogo);
+      const id = pieza?.name;
+      const original = o.userData.materialOriginal;
+      if (o.material !== original) o.material.dispose();
+      let color = null;
+      if (id && id === this.seleccion) color = COLOR_SELECCION;
+      else if (id && this.danadas.has(id)) color = COLOR_DANADA;
+      if (color === null) {
+        o.material = original;
+      } else {
+        o.material = original.clone();
+        o.material.color.setHex(color);
+        o.material.emissive = new THREE.Color(color).multiplyScalar(0.25);
+      }
+    });
+  }
+
+  #escucharToques() {
+    const el = this.renderer.domElement;
+    let inicio = null;
+    el.addEventListener('pointerdown', (e) => {
+      inicio = { x: e.clientX, y: e.clientY, t: performance.now() };
+    });
+    el.addEventListener('pointerup', (e) => {
+      if (!inicio) return;
+      const mov = Math.hypot(e.clientX - inicio.x, e.clientY - inicio.y);
+      const dur = performance.now() - inicio.t;
+      inicio = null;
+      // Solo es "toque" si casi no se movió: así girar el vehículo no selecciona piezas
+      if (mov > 8 || dur > 600) return;
+      this.#elegir(e);
+    });
+  }
+
+  #elegir(e) {
+    if (!this.modelo) return;
+    const rect = this.renderer.domElement.getBoundingClientRect();
+    const p = new THREE.Vector2(
+      ((e.clientX - rect.left) / rect.width) * 2 - 1,
+      -((e.clientY - rect.top) / rect.height) * 2 + 1,
+    );
+    const ray = new THREE.Raycaster();
+    ray.setFromCamera(p, this.camera);
+    const hits = ray.intersectObject(this.modelo, true);
+    for (const h of hits) {
+      const pieza = piezaDeObjeto(h.object, this.catalogo);
+      if (pieza) {
+        this.onPieza?.({ id: pieza.name, punto: h.point.clone() });
+        return;
+      }
+      // La estructura interna no se selecciona pero bloquea el rayo (evita elegir
+      // piezas del lado opuesto); los adornos (patentes) dejan pasar el toque.
+      if (/^_(estructura|habitaculo|piso)/.test(h.object.name)) break;
+    }
+  }
+
+  #ajustar() {
+    const { clientWidth: w, clientHeight: h } = this.contenedor;
+    if (!w || !h) return;
+    this.renderer.setSize(w, h);
+    this.camera.aspect = w / h;
+    // En pantallas angostas se aleja la cámara para que entre el vehículo completo
+    this.camera.fov = w / h < 0.9 ? 48 : 35;
+    this.camera.updateProjectionMatrix();
+  }
+
+  #loop() {
+    requestAnimationFrame(() => this.#loop());
+    this.controls.update();
+    this.renderer.render(this.scene, this.camera);
+  }
+}

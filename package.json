@@ -1,0 +1,15 @@
+{
+  "name": "asistente-pericial-vial",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Ayuda memoria para la descripción de daños en hechos de tránsito (Acta A.R.A.)",
+  "type": "module",
+  "scripts": {
+    "modelos": "node tools/generar-modelos.mjs",
+    "vendor": "node tools/copiar-vendor.mjs",
+    "serve": "python3 -m http.server 8080"
+  },
+  "devDependencies": {
+    "three": "0.160.0"
+  }
+}
