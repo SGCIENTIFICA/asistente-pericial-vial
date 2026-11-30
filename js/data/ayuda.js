@@ -1,6 +1,6 @@
 // Textos de bienvenida, preguntas frecuentes y novedades de SGVial.
 
-export const VERSION_APP = '1.0.2';
+export const VERSION_APP = '1.1.0';
 export const URL_APP = 'https://prismaseguridarg-beep.github.io/asistente-pericial-vial/';
 
 /** Pantallas de bienvenida: qué hace cada parte de la app, a grandes rasgos. */
@@ -53,12 +53,21 @@ export const FAQ = [
   ['¿Cómo paso el texto al acta?', 'En "📋 Cierre": Copiar, Compartir (WhatsApp, mail), Archivo .txt o PDF. El texto puede salir en MAYÚSCULAS como se transcribe al acta. Las sugerencias y los pendientes van aparte y no se transcriben.'],
   ['¿Las fotos van en el texto del acta?', 'No. Se guardan con cada daño para certificarlo y se exportan aparte desde el Cierre (📷 Exportar fotos), con nombres por área y pieza.'],
   ['¿Puedo usar mis propias fotos de referencia?', 'Sí. En el ⓘ de cada tipo de daño tocá "📷 Usar mi foto como referencia": reemplaza la ilustración en tu teléfono. Podés volver a la ilustración cuando quieras.'],
+  ['¿Por qué me pide registrarme?', 'Para que el administrador sepa quiénes usan SGVial. Se envían solo tus datos (jerarquía, nombre, legajo, dependencia y contacto) y un aviso por día de uso. Nunca se envían datos de los hechos, daños ni fotos: esos quedan solo en tu teléfono.'],
   ['¿Funciona en iPhone?', 'Sí, desde Safari (iOS 15 o posterior): abrí el link y tocá Compartir → "Agregar a inicio". Si al abrirla aparece un recuadro rojo de error, mandá una captura de ese mensaje para revisarlo.'],
   ['¿Cómo comparto la app con otro perito?', 'Desde ❓ Ayuda → "Compartir la app": muestra el QR y el link. El otro perito lo abre y la instala.'],
 ];
 
 /** Novedades por versión (la más reciente primero). */
 export const NOVEDADES = [
+  {
+    version: '1.1.0',
+    fecha: '30/11/2026',
+    cambios: [
+      'Registro de usuario la primera vez (jerarquía, nombre, legajo, dependencia y contacto). Se edita en ❓ Ayuda → Mis datos.',
+      'Si el navegador no permite 3D o bloquea datos de sitios, la app ya no se traba: avisa y sigue funcionando.',
+    ],
+  },
   {
     version: '1.0.2',
     fecha: '30/11/2026',

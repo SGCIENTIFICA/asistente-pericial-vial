@@ -380,3 +380,5 @@ dialog:not([open]) { display: none; }
   border: 2px solid #c62828; border-radius: 12px; padding: 12px; font-size: 0.85rem; line-height: 1.4;
 }
 .error-app pre { white-space: pre-wrap; word-break: break-word; font-size: 0.7rem; margin: 8px 0 0; max-height: 30vh; overflow: auto; }
+.aviso-registro { align-items: flex-start; font-size: 0.78rem; color: var(--suave); }
+.aviso-registro input { margin-top: 2px; flex: 0 0 auto; }

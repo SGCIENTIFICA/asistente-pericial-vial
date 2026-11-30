@@ -242,12 +242,34 @@
     </div>
   </dialog>
 
+  <!-- Registro de usuario -->
+  <dialog id="modalRegistro" class="modal">
+    <form id="formRegistro" autocomplete="on" novalidate>
+      <div class="bv-icono">🛡️</div>
+      <h3 id="regTitulo">Registro de usuario</h3>
+      <p class="nota" id="regIntro"></p>
+      <label class="campo">Jerarquía <input type="text" id="regJerarquia" placeholder="Ej.: Oficial Subayudante" autocomplete="organization-title"></label>
+      <label class="campo">Apellido y nombre <input type="text" id="regNombre" autocomplete="name"></label>
+      <div class="grid-2">
+        <label class="campo">Legajo <input type="text" id="regLegajo" inputmode="numeric" autocomplete="off"></label>
+        <label class="campo">Dependencia <input type="text" id="regDependencia" placeholder="Ej.: D.D.P.C. La Plata"></label>
+      </div>
+      <label class="campo">Teléfono o mail <input type="text" id="regContacto" autocomplete="email"></label>
+      <label class="check aviso-registro"><input type="checkbox" id="regAcepto"> <span id="regAviso"></span></label>
+      <div class="acciones col">
+        <button type="submit" class="btn-pri" id="btnRegistrar">Registrarme y empezar</button>
+        <button type="button" class="btn-sec oculto" id="regCancelar">Cancelar</button>
+      </div>
+    </form>
+  </dialog>
+
   <!-- Ayuda -->
   <dialog id="modalAyuda" class="modal">
     <form method="dialog">
       <h3>❓ Ayuda</h3>
       <div class="acciones col">
         <button type="button" class="btn-sec" id="btnVerBienvenida">👋 Ver la bienvenida</button>
+        <button type="button" class="btn-sec" id="btnMisDatos">👤 Mis datos de usuario</button>
         <button type="button" class="btn-sec" id="btnVerNovedades">🆕 Novedades</button>
         <button type="button" class="btn-sec" id="btnCompartirApp">📲 Compartir la app (QR)</button>
         <a class="btn-sec boton-link" href="docs/SGVial_Manual_de_uso.pdf" target="_blank" rel="noopener">📘 Manual de uso (PDF)</a>
@@ -285,12 +307,16 @@
       // y vuelve a abrir la app. Los datos y fotos del perito NO se borran.
       window.__repararApp = function () {
         var tareas = [];
-        if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
-          tareas.push(navigator.serviceWorker.getRegistrations().then(function (rs) { return Promise.all(rs.map(function (r) { return r.unregister(); })); }));
-        }
-        if (window.caches && caches.keys) {
-          tareas.push(caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); }));
-        }
+        try {
+          if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
+            tareas.push(navigator.serviceWorker.getRegistrations().then(function (rs) { return Promise.all(rs.map(function (r) { return r.unregister(); })); }));
+          }
+        } catch (e) { /* bloqueado por el navegador */ }
+        try {
+          if (window.caches && caches.keys) {
+            tareas.push(caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); }));
+          }
+        } catch (e) { /* bloqueado por el navegador */ }
         Promise.all(tareas).catch(function () {}).then(function () { location.replace(location.pathname + '?r=' + Date.now()); });
       };
 

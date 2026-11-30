@@ -58,6 +58,10 @@ Link de la app: https://prismaseguridarg-beep.github.io/asistente-pericial-vial/
 - `docs/SGVial_Instructivo_QR.pdf` — instructivo de una página con el QR de instalación.
 - Se regeneran desde `docs/manual.html` y `docs/instructivo.html` con `node tools/generar-pdf.cjs` (con el servidor local corriendo).
 
+## Registro de usuarios
+
+La primera vez, cada perito se registra (jerarquía, nombre, legajo, dependencia, contacto). Los datos —nunca los de los hechos— van a una planilla de Google del administrador, junto con un aviso por día de uso. Para activarlo: `docs/registro/GUIA_REGISTRO.md` y `tools/registro/Codigo.gs`; la URL se carga en `js/data/config.js`.
+
 ## Publicar una actualización
 
 1. Hacer los cambios y subir `VERSION` en `sw.js` y `VERSION_APP` en `js/data/ayuda.js`.

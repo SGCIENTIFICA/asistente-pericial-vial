@@ -1,6 +1,6 @@
 // Service worker: guarda la app en el teléfono para que funcione sin internet.
 // Al publicar una versión nueva, cambiar VERSION para que se actualice la caché.
-const VERSION = 'sgvial-v1.0.4';
+const VERSION = 'sgvial-v1.1.0';
 const ARCHIVOS = [
   './',
   './index.html',
@@ -34,6 +34,8 @@ const ARCHIVOS = [
   './js/pendientes.js',
   './js/fotos.js',
   './js/compat.js',
+  './js/registro.js',
+  './js/data/config.js',
   './js/data/ayuda.js',
   './img/qr-app.svg',
   './icons/icon-maskable-512.png',

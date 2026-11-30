@@ -24,6 +24,8 @@ import {
   guardarReferencia, leerReferencia, borrarReferencia, pedirPersistencia,
 } from './fotos.js';
 import { BIENVENIDA, FAQ, NOVEDADES, VERSION_APP, URL_APP } from './data/ayuda.js';
+import { RESPONSABLE_REGISTRO } from './data/config.js';
+import { usuario, guardarUsuario, sincronizarRegistro, registrarIngreso } from './registro.js';
 
 const $ = (s) => document.querySelector(s);
 const el = (tag, props = {}, ...hijos) => {
@@ -52,7 +54,18 @@ const guardar = () => { if (!guardarHecho(hecho)) toast('⚠ No se pudo guardar 
 // ---------------------------------------------------------------------------
 // Visor 3D
 // ---------------------------------------------------------------------------
-const visor = new Visor3D($('#visor'), { onPieza: elegirPieza });
+let visor;
+try {
+  visor = new Visor3D($('#visor'), { onPieza: elegirPieza });
+} catch (e) {
+  console.error(e);
+  // Sin 3D (WebGL bloqueado o no disponible): el resto de la app sigue funcionando
+  visor = { cargar: async () => false, seleccionar() {}, marcarDanadas() {}, vista() {}, limites: null, seleccion: new Set(), danadas: new Map() };
+  setTimeout(() => {
+    const c = document.getElementById('cargando');
+    if (c) c.textContent = '⚠ Este navegador no permite mostrar el modelo 3D (WebGL desactivado). Probá con otro navegador.';
+  });
+}
 document.querySelectorAll('[data-vista]').forEach((b) => b.addEventListener('click', () => visor.vista(b.dataset.vista)));
 
 /** Pinta las piezas con daños: naranja = impacto principal, amarillo = otros. */
@@ -1050,6 +1063,43 @@ $('#btnAyuda').addEventListener('click', () => {
   $('#modalAyuda').showModal();
 });
 $('#btnVerBienvenida').addEventListener('click', () => { $('#modalAyuda').close(); mostrarBienvenida(); });
+$('#btnMisDatos').addEventListener('click', () => { $('#modalAyuda').close(); mostrarRegistro(false); });
+
+// ---------------------------------------------------------------------------
+// Registro de usuario (obligatorio la primera vez; solo datos del perito)
+// ---------------------------------------------------------------------------
+const CAMPOS_REGISTRO = { jerarquia: '#regJerarquia', nombre: '#regNombre', legajo: '#regLegajo', dependencia: '#regDependencia', contacto: '#regContacto' };
+let registroInicial = false;
+
+function mostrarRegistro(inicial) {
+  registroInicial = inicial;
+  const u = usuario() || {};
+  Object.entries(CAMPOS_REGISTRO).forEach(([k, sel]) => { $(sel).value = u[k] || ''; });
+  $('#regAcepto').checked = !inicial;
+  $('#regAviso').textContent = `Acepto que estos datos se envíen a ${RESPONSABLE_REGISTRO} solo para el registro de usuarios de SGVial. No se envía ningún dato de los hechos, daños ni fotos.`;
+  $('#regTitulo').textContent = inicial ? 'Registro de usuario' : '👤 Mis datos de usuario';
+  $('#regIntro').textContent = inicial ? 'Para usar SGVial registrate una sola vez. Si no tenés señal, se envía después automáticamente.' : 'Podés corregir tus datos: se vuelven a enviar.';
+  $('#regCancelar').classList.toggle('oculto', inicial);
+  $('#btnRegistrar').textContent = inicial ? 'Registrarme y empezar' : 'Guardar mis datos';
+  const dlg = $('#modalRegistro');
+  if (!dlg.open) dlg.showModal();
+}
+
+$('#modalRegistro').addEventListener('cancel', (e) => { if (registroInicial) e.preventDefault(); });
+$('#regCancelar').addEventListener('click', () => $('#modalRegistro').close());
+$('#formRegistro').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const datos = Object.fromEntries(Object.entries(CAMPOS_REGISTRO).map(([k, sel]) => [k, $(sel).value.trim()]));
+  const falta = Object.entries(datos).find(([, v]) => !v);
+  if (falta) return toast('Completá todos los datos');
+  if (!$('#regAcepto').checked) return toast('Tenés que aceptar el aviso para registrarte');
+  guardarUsuario(datos);
+  $('#modalRegistro').close();
+  const enviado = await sincronizarRegistro();
+  toast(enviado ? '✅ Registro enviado' : 'Registro guardado: se enviará cuando haya señal');
+  registrarIngreso().catch(() => {});
+  if (registroInicial && !leerLS(CLAVE_BIENVENIDA)) mostrarBienvenida();
+});
 $('#btnVerNovedades').addEventListener('click', () => { $('#modalAyuda').close(); mostrarNovedades(); });
 $('#btnCompartirApp').addEventListener('click', () => { $('#modalAyuda').close(); compartirApp(); });
 
@@ -1083,12 +1133,22 @@ renderTodo();
 mostrarTab(tabInicial());
 cargarModelo();
 
-if (!leerLS(CLAVE_BIENVENIDA)) mostrarBienvenida();
+// Primer uso: registro → bienvenida. Después: novedades si hay versión nueva.
+if (!usuario()) mostrarRegistro(true);
+else if (!leerLS(CLAVE_BIENVENIDA)) mostrarBienvenida();
 else if (leerLS(CLAVE_VERSION) !== VERSION_APP) mostrarNovedades();
+sincronizarRegistro().then(() => registrarIngreso()).catch(() => {});
+addEventListener('online', () => { sincronizarRegistro().then(() => registrarIngreso()).catch(() => {}); });
 
-if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-  navigator.serviceWorker.register('./sw.js').catch((e) => console.warn('Service worker:', e));
+try {
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+    navigator.serviceWorker.register('./sw.js').catch((e) => console.warn('Service worker:', e));
+  }
+} catch (e) {
+  // Safari con cookies/datos de sitios bloqueados: sin service worker la app igual funciona (con señal)
+  console.warn('Service worker no disponible:', e);
 }
+
 
 // Acceso para pruebas automatizadas
 window.__apv = { get hecho() { return hecho; }, elegirPieza, visor, irCierre, irArea, mostrarBienvenida };
