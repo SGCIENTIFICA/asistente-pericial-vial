@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Versión "maskable" (Android recorta el ícono en círculo o en forma de gota): fondo completo y dibujo dentro de la zona segura -->
+  <rect width="512" height="512" fill="#14324f"/>
+  <g transform="translate(256 256) scale(0.72) translate(-256 -256)">
+    <path d="M256 66 L402 118 L402 250 Q402 384 256 450 Q110 384 110 250 L110 118 Z" fill="#1b4066" stroke="#c9a227" stroke-width="18" stroke-linejoin="round"/>
+    <g transform="translate(256 262)">
+      <rect x="-60" y="-120" width="120" height="240" rx="36" fill="#dfe6ec"/>
+      <path d="M-47 -62 L47 -62 L39 -33 L-39 -33 Z" fill="#5d7a90"/>
+      <path d="M-39 56 L39 56 L47 82 L-47 82 Z" fill="#5d7a90"/>
+      <rect x="-34" y="-24" width="68" height="70" rx="10" fill="#c3ccd4"/>
+      <path d="M-60 -84 Q-60 -120 -24 -120 L6 -120 Q-26 -96 -60 -58 Z" fill="#e53935"/>
+    </g>
+  </g>
+</svg>

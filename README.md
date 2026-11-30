@@ -1,4 +1,4 @@
-# Asistente Pericial Vial 3D
+# SGVial · Sistema Guía Vial
 
 Ayuda memoria para peritos de Policía Científica que deben relevar un hecho de tránsito sin ser especialistas en accidentología vial. Sirve para:
 
@@ -15,7 +15,9 @@ Ayuda memoria para peritos de Policía Científica que deben relevar un hecho de
 | Visor 3D | Modelos low-poly (`.glb`, 110–185 KB cada uno): sedán, hatchback 3 y 5 puertas, camioneta pick-up doble cabina, furgoneta (tipo Kangoo/Partner/Qubo), utilitario (tipo Trafic), colectivo, camión rígido sin acoplado, motocicleta de calle, moto 110 cc (tipo Wave/Blitz) y bicicleta. En las piezas centrales de la moto (tanque, motor, horquilla…) la zona se deduce de la cara tocada. Girar no selecciona piezas: solo el toque. Se pueden tocar **varias piezas** y registrar el daño una sola vez. Colores: rojo = seleccionada, naranja = impacto principal, amarillo = otros daños. |
 | Diccionario visual | Ilustración técnica propia (SVG) para cada tipo de daño y cada evidencia del Factor Ambiental, más una guía orientativa de magnitud (leve / moderada / grave). |
 | Cotejo | Diagrama de zonas dañadas de cada vehículo, compatibilidad de alturas y tipo de colisión con la clasificación del Instructivo (López-Muñiz Goñi): topetazo, alcance, embestida, raspado. |
-| Hechos | N° de acta, historial en el teléfono, exportación a `.txt` (PC / WhatsApp) y respaldo `.json`. |
+| Hechos | N° de acta (sugerido con el formato 44 + dependencia + número + año), historial en el teléfono, exportación a `.txt` (PC / WhatsApp) y respaldo `.json`. |
+| Fotos | 📷 Foto de cada daño dentro de la solapa de la pieza (comprimida, guardada solo en el teléfono, exportable desde el Cierre) y foto propia de referencia para cada tipo de daño. |
+| Ayuda | Bienvenida en el primer uso, preguntas frecuentes, novedades por versión y "Compartir la app" con QR. |
 | Zona y sector automáticos | Según el punto tocado: frente y cola en *excéntrico izquierdo / concéntrico / excéntrico derecho*; laterales y techo en *sector inicial / medio / terminal* (Instructivo de Actuación, Anexos I y III). |
 | Daños | Tipo de daño (con definición y consejo práctico), origen (*impacto principal, secundario, inducido, por remoción, por acarreo, preexistente*), magnitud, sentido de la deformación y altura desde el piso. |
 | Varios vehículos | Un hecho con Área A, B, C… |
@@ -45,6 +47,16 @@ js/data/ilustraciones.js   ilustraciones SVG de daños, evidencias y magnitud
 vendor/three/           Three.js r160 (copia local para funcionar sin internet)
 sw.js, manifest.webmanifest  PWA
 ```
+
+## Instalar y compartir
+
+Link de la app: https://prismaseguridarg-beep.github.io/asistente-pericial-vial/ — el QR está en `img/qr-app.png` (se regenera con `npm run qr`).
+
+## Publicar una actualización
+
+1. Hacer los cambios y subir `VERSION` en `sw.js` y `VERSION_APP` en `js/data/ayuda.js`.
+2. Agregar la versión en `NOVEDADES` (`js/data/ayuda.js`): se muestra sola a cada perito al abrir la app.
+3. Subir a `main`: GitHub Pages publica en 1–2 minutos y los teléfonos se actualizan al abrir la app con señal.
 
 ## Desarrollo
 

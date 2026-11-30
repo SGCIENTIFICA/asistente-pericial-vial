@@ -1,6 +1,6 @@
 // Service worker: guarda la app en el teléfono para que funcione sin internet.
 // Al publicar una versión nueva, cambiar VERSION para que se actualice la caché.
-const VERSION = 'apv-v0.7.1';
+const VERSION = 'sgvial-v1.0.0';
 const ARCHIVOS = [
   './',
   './index.html',
@@ -32,6 +32,11 @@ const ARCHIVOS = [
   './modelos/colectivo.glb',
   './modelos/camion.glb',
   './js/pendientes.js',
+  './js/fotos.js',
+  './js/data/ayuda.js',
+  './img/qr-app.svg',
+  './icons/icon-maskable-512.png',
+  './icons/apple-touch-icon.png',
   './modelos/bici.glb',
   './icons/icon.svg',
   './icons/icon-192.png',

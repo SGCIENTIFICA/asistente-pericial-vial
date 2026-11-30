@@ -18,6 +18,11 @@ import {
   cargarHecho, guardarHecho, hechoVacio, vehiculoVacio,
   leerHistorial, guardarEnHistorial, borrarDelHistorial, validarHecho,
 } from './almacen.js';
+import {
+  guardarFoto, leerFoto, borrarFotos, borrarFotosDeHecho,
+  guardarReferencia, leerReferencia, borrarReferencia, pedirPersistencia,
+} from './fotos.js';
+import { BIENVENIDA, FAQ, NOVEDADES, VERSION_APP, URL_APP } from './data/ayuda.js';
 
 const $ = (s) => document.querySelector(s);
 const el = (tag, props = {}, ...hijos) => {
@@ -98,7 +103,7 @@ function renderVehiculos() {
   cierre.addEventListener('click', irCierre);
   nav.append(cierre);
   $('#areaActual').textContent = `Área ${veh().area}`;
-  $('#subtituloHecho').textContent = hecho.numeroActa ? `Acta N° ${hecho.numeroActa}` : 'Ayuda memoria · Acta A.R.A.';
+  $('#subtituloHecho').textContent = hecho.numeroActa ? `Acta N° ${hecho.numeroActa}` : 'Sistema Guía Vial · Acta A.R.A.';
 }
 
 function irArea(i, tab) {
@@ -145,6 +150,7 @@ function nuevaPieza(id, punto, normal) {
     punto: punto ? { x: punto.x, y: punto.y, z: punto.z } : null,
     tipos: new Set(),
     magnitud: null,
+    fotos: [],
     abierta: true,
   };
 }
@@ -178,6 +184,7 @@ function elegirPieza({ id, punto, normal }) {
     const p = nuevaPieza(id, punto, normal);
     p.tipos = new Set([...ant.tipos].filter((t) => DANOS_POR_TIPO[catalogo()[id].tipo].includes(t)));
     p.magnitud = ant.magnitud;
+    p.fotos = ant.fotos;
     borrador.piezas = [p];
   } else {
     const p = nuevaPieza(id, punto, normal);
@@ -189,6 +196,8 @@ function elegirPieza({ id, punto, normal }) {
       sentidosAuto: true,
       altura: '',
       obs: '',
+      fotosOriginales: new Set(),
+      fotosTomadas: new Set(),
     };
   }
   visor.seleccionar(borrador.piezas);
@@ -202,8 +211,10 @@ function editarDano(d) {
     piezas: [{
       id: d.pieza, zona: d.zona, sector: d.sector,
       punto: d.punto ? { x: d.punto[0], y: d.punto[1], z: d.punto[2] } : null,
-      tipos: new Set(d.tipos), magnitud: d.magnitud, abierta: true,
+      tipos: new Set(d.tipos), magnitud: d.magnitud, fotos: [...(d.fotos || [])], abierta: true,
     }],
+    fotosOriginales: new Set(d.fotos || []),
+    fotosTomadas: new Set(),
     origen: d.origen,
     sentidos: [...d.sentidos],
     sentidosAuto: false,
@@ -217,7 +228,11 @@ function editarDano(d) {
   $('#formDano').scrollIntoView({ block: 'start' });
 }
 
-function cerrarPieza() {
+/** Cierra el formulario. Si se descarta, borra las fotos sacadas en esta edición que no se guardaron. */
+function cerrarPieza(descartar = true) {
+  if (descartar && borrador?.fotosTomadas?.size) {
+    borrarFotos([...borrador.fotosTomadas].filter((id) => !borrador.fotosOriginales.has(id))).catch(() => {});
+  }
   borrador = null;
   visor.seleccionar([]);
   $('#formDano').classList.add('oculto');
@@ -285,6 +300,7 @@ function solapaPieza(p, cat) {
   filas.append(el('div', { className: 'campo' }, el('div', { className: 'leyenda-campo' }, 'Magnitud ', guia),
     el('div', { className: 'chips unico' }, ...Object.keys(MAGNITUDES).map((k) => chip(
       mayus1(k), p.magnitud === k, () => { p.magnitud = p.magnitud === k ? null : k; renderFormulario(); })))));
+  filas.append(bloqueFotos(p));
   det.append(filas);
   return det;
 }
@@ -375,14 +391,18 @@ $('#formDano').addEventListener('submit', (e) => {
       altura: borrador.altura,
       obs: borrador.obs.trim(),
       punto: p.punto ? [p.punto.x, p.punto.y, p.punto.z].map((v) => +v.toFixed(3)) : null,
+      fotos: [...p.fotos],
     };
     const i = lista.findIndex((x) => x.id === d.id);
     if (i >= 0) lista[i] = d; else lista.push(d);
     n++;
   }
   guardar();
+  // Fotos quitadas en esta edición (o de piezas quitadas): se borran del teléfono
+  const finales = new Set(borrador.piezas.flatMap((p) => p.fotos));
+  borrarFotos([...borrador.fotosOriginales, ...borrador.fotosTomadas].filter((id) => !finales.has(id))).catch(() => {});
   toast(borrador.editId ? 'Cambios guardados' : n > 1 ? `${n} daños agregados` : 'Daño agregado');
-  cerrarPieza();
+  cerrarPieza(false);
   renderDanos();
   renderVehiculos();
   pintarDanadas();
@@ -398,11 +418,17 @@ function itemDano(d, v, alEditar) {
     el('span', { className: 'etq' }, `${ORIGENES[d.origen].nombre} · ${etiquetaSector(d.zona, d.sector)}`),
     el('br'),
     describirDano(d, cat));
+  if (d.fotos?.length) {
+    const ver = el('button', { type: 'button', className: 'enlace' }, `📷 ${d.fotos.length} foto${d.fotos.length > 1 ? 's' : ''}`);
+    ver.addEventListener('click', () => verFotos(d, cat));
+    txt.append(el('br'), ver);
+  }
   const editar = el('button', { type: 'button', title: 'Editar' }, '✏️');
   editar.addEventListener('click', () => alEditar(d));
   const borrar = el('button', { type: 'button', title: 'Eliminar' }, '🗑');
   borrar.addEventListener('click', () => {
-    if (!confirm('¿Eliminar este daño?')) return;
+    if (!confirm(d.fotos?.length ? '¿Eliminar este daño y sus fotos?' : '¿Eliminar este daño?')) return;
+    borrarFotos(d.fotos).catch(() => {});
     v.danos = v.danos.filter((x) => x.id !== d.id);
     guardar();
     renderVehiculos();
@@ -474,6 +500,7 @@ $('#selTipo').addEventListener('change', (e) => {
     return;
   }
   veh().tipo = e.target.value;
+  borrarFotos(perdidos.flatMap((d) => d.fotos || [])).catch(() => {});
   veh().danos = veh().danos.filter((d) => nuevoCat[d.pieza]);
   guardar();
   cerrarPieza();
@@ -491,6 +518,7 @@ $('#inObsVehiculo').addEventListener('input', (e) => { veh().observaciones = e.t
 $('#btnIrDanos').addEventListener('click', () => mostrarTab('danos'));
 $('#btnQuitarVehiculo').addEventListener('click', () => {
   if (!confirm(`¿Quitar el Área ${veh().area} con su vehículo y todos sus daños?`)) return;
+  borrarFotos(veh().danos.flatMap((d) => d.fotos || [])).catch(() => {});
   hecho.vehiculos.splice(hecho.activo, 1);
   hecho.activo = 0;
   guardar();
@@ -549,6 +577,10 @@ function renderCierre() {
   const hayCotejo = hecho.vehiculos.length > 1;
   $('#bloqueCotejo').classList.toggle('oculto', !hayCotejo);
   if (hayCotejo) renderCotejo();
+
+  const nFotos = totalFotos();
+  $('#btnExportarFotos').textContent = nFotos ? `📷 Exportar fotos (${nFotos})` : '📷 Exportar fotos (sin fotos)';
+  $('#btnExportarFotos').disabled = !nFotos;
 
   // Opciones del acta
   const tc = hecho.prefs.tipoColision || 'determinar';
@@ -709,8 +741,9 @@ function renderHistorial() {
     });
     const borrar = el('button', { type: 'button', title: 'Eliminar' }, '🗑');
     borrar.addEventListener('click', () => {
-      if (!confirm('¿Eliminar este hecho del historial?')) return;
+      if (!confirm(actual ? '¿Quitar este hecho del historial? (sigue abierto en la app)' : '¿Eliminar este hecho del historial y sus fotos?')) return;
       borrarDelHistorial(h.id);
+      if (!actual) borrarFotosDeHecho(h.id).catch(() => {});
       renderHistorial();
     });
     return el('li', {}, el('div', { className: 'txt' },
@@ -766,7 +799,41 @@ function abrirModal({ titulo, definicion, consejo, svg, extra, confirmar = false
 
 function mostrarReferencia(t, confirmar) {
   const d = TIPOS_DANO[t];
-  return abrirModal({ titulo: d.nombre, definicion: d.definicion, consejo: d.consejo, svg: ILU_DANOS[t]?.(), confirmar });
+  const promesa = abrirModal({ titulo: d.nombre, definicion: d.definicion, consejo: d.consejo, svg: ILU_DANOS[t]?.(), confirmar, extra: [el('div', { id: 'refPropia', className: 'ref-propia' })] });
+  pintarReferenciaPropia(t);
+  return promesa;
+}
+
+/** Foto propia del perito como referencia de un tipo de daño (reemplaza la ilustración). */
+async function pintarReferenciaPropia(t) {
+  const cont = $('#refPropia');
+  if (!cont) return;
+  const ref = await leerReferencia(t).catch(() => null);
+  const ilu = $('#refIlustracion');
+  const input = el('input', { type: 'file', accept: 'image/*', hidden: true });
+  input.addEventListener('change', async () => {
+    const f = input.files[0];
+    if (!f) return;
+    await guardarReferencia(t, f);
+    pedirPersistencia();
+    toast('Tu foto quedó como referencia de este daño');
+    pintarReferenciaPropia(t);
+  });
+  const elegir = el('label', { className: 'btn-sec chico archivo' }, ref ? '📷 Cambiar mi foto' : '📷 Usar mi foto como referencia', input);
+  if (ref) {
+    const url = URL.createObjectURL(ref.blob);
+    ilu.classList.remove('oculto');
+    ilu.replaceChildren(el('img', { src: url, alt: 'Referencia propia' }));
+    const volver = el('button', { type: 'button', className: 'btn-sec chico' }, '↩ Volver a la ilustración');
+    volver.addEventListener('click', async () => {
+      await borrarReferencia(t);
+      ilu.innerHTML = ILU_DANOS[t]?.() || '';
+      pintarReferenciaPropia(t);
+    });
+    cont.replaceChildren(el('p', { className: 'nota' }, '📌 Mostrando tu foto de referencia (solo en este teléfono).'), el('div', { className: 'acciones' }, elegir, volver));
+  } else {
+    cont.replaceChildren(el('div', { className: 'acciones' }, elegir));
+  }
 }
 
 function mostrarGuiaMagnitud() {
@@ -790,6 +857,199 @@ function mostrarGuiaOrigen() {
     el('h4', {}, ORIGENES[k].nombre), el('p', {}, txt)));
   abrirModal({ titulo: '¿Cómo determino el origen?', extra: [el('p', { className: 'consejo' }, `💡 ${GUIA_ORIGEN.intro}`), ...claves] });
 }
+
+// ---------------------------------------------------------------------------
+// Fotos de daños
+// ---------------------------------------------------------------------------
+const urlsFotos = new Map(); // id → objectURL (miniaturas ya cargadas)
+async function urlFoto(id) {
+  if (urlsFotos.has(id)) return urlsFotos.get(id);
+  const f = await leerFoto(id).catch(() => null);
+  const url = f ? URL.createObjectURL(f.blob) : null;
+  urlsFotos.set(id, url);
+  return url;
+}
+function miniatura(id, alQuitar) {
+  const caja = el('div', { className: 'mini-foto' });
+  urlFoto(id).then((url) => {
+    caja.prepend(url ? el('img', { src: url, alt: 'Foto del daño', loading: 'lazy' }) : el('span', {}, 'Foto no disponible en este teléfono'));
+  });
+  if (alQuitar) {
+    const x = el('button', { type: 'button', title: 'Quitar foto' }, '✕');
+    x.addEventListener('click', alQuitar);
+    caja.append(x);
+  }
+  return caja;
+}
+
+/** Botón "📷 Foto del daño" + miniaturas dentro de la solapa de una pieza. */
+function bloqueFotos(p) {
+  const input = el('input', { type: 'file', accept: 'image/*', multiple: true, hidden: true });
+  input.setAttribute('capture', 'environment');
+  input.addEventListener('change', async () => {
+    const archivos = [...input.files];
+    input.value = '';
+    if (!archivos.length || !borrador) return;
+    toast(archivos.length > 1 ? `Guardando ${archivos.length} fotos…` : 'Guardando foto…');
+    for (const f of archivos) {
+      try {
+        const id = await guardarFoto(f, { hechoId: hecho.id, area: veh().area, pieza: p.id });
+        p.fotos.push(id);
+        borrador?.fotosTomadas.add(id);
+      } catch (e) {
+        console.error(e);
+        toast('⚠ No se pudo guardar la foto (¿falta espacio en el teléfono?)');
+      }
+    }
+    pedirPersistencia();
+    renderFormulario();
+  });
+  const boton = el('label', { className: 'btn-sec chico archivo' }, `📷 Foto del daño${p.fotos.length ? ` (${p.fotos.length})` : ''}`, input);
+  return el('div', { className: 'campo' },
+    el('div', { className: 'leyenda-campo' }, 'Fotos ', el('small', {}, '(certifican el daño · quedan solo en el teléfono)')),
+    el('div', { className: 'fotos' }, ...p.fotos.map((id) => miniatura(id, () => {
+      p.fotos = p.fotos.filter((x) => x !== id);
+      renderFormulario();
+    })), boton));
+}
+
+function verFotos(d, cat) {
+  abrirModal({
+    titulo: `📷 ${cat[d.pieza]?.nombre || d.pieza}`,
+    extra: [el('div', { className: 'fotos grandes' }, ...d.fotos.map((id) => miniatura(id)))],
+  });
+}
+
+function totalFotos() {
+  return hecho.vehiculos.reduce((n, v) => n + v.danos.reduce((m, d) => m + (d.fotos?.length || 0), 0), 0);
+}
+
+$('#btnExportarFotos').addEventListener('click', async () => {
+  const archivos = [];
+  const base = (hecho.numeroActa ? `ARA_${hecho.numeroActa}` : 'ARA').replace(/[^\w.-]+/g, '_');
+  for (const v of hecho.vehiculos) {
+    for (const d of v.danos) {
+      for (const [i, id] of (d.fotos || []).entries()) {
+        const f = await leerFoto(id).catch(() => null);
+        if (f) archivos.push(new File([f.blob], `${base}_Area${v.area}_${d.pieza}_${i + 1}.jpg`, { type: 'image/jpeg' }));
+      }
+    }
+  }
+  if (!archivos.length) return toast('No hay fotos de daños en este hecho');
+  if (navigator.canShare?.({ files: archivos })) {
+    try { await navigator.share({ files: archivos, title: `Fotos ${base}` }); return; } catch (e) { if (e.name === 'AbortError') return; }
+  }
+  for (const f of archivos) {
+    const a = el('a', { href: URL.createObjectURL(f), download: f.name });
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  }
+  toast(`${archivos.length} foto(s) descargada(s)`);
+});
+
+// ---------------------------------------------------------------------------
+// N° de acta sugerido: 44 + dependencia + número correlativo + año (Instructivo, Anexo I)
+// ---------------------------------------------------------------------------
+const CLAVE_PERFIL = 'sgvial.perfil';
+const leerPerfil = () => { try { return JSON.parse(localStorage.getItem(CLAVE_PERFIL) || '{}'); } catch { return {}; } };
+const guardarPerfil = (p) => { try { localStorage.setItem(CLAVE_PERFIL, JSON.stringify(p)); } catch { /* sin almacenamiento */ } };
+
+function sugerirNumeroActa() {
+  const dep = (leerPerfil().dependencia || '').replace(/\D/g, '');
+  if (!dep) {
+    $('#modalHechos').open || $('#btnHechos').click();
+    $('#inDependencia').focus();
+    return toast('Cargá primero el código de dependencia (ej.: 08 para La Plata)');
+  }
+  const anio = new Date().getFullYear();
+  const prefijo = `44${dep.padStart(2, '0')}`;
+  const usados = [hecho, ...leerHistorial().map((h) => h.hecho)]
+    .map((h) => (h?.numeroActa || '').match(new RegExp(`^${prefijo}-(\\d+)-${anio}$`)))
+    .filter(Boolean).map((m) => Number(m[1]));
+  const siguiente = (usados.length ? Math.max(...usados) : 0) + 1;
+  hecho.numeroActa = `${prefijo}-${String(siguiente).padStart(5, '0')}-${anio}`;
+  guardar();
+  $('#inNumeroActa').value = hecho.numeroActa;
+  $('#inNumeroActaCierre').value = hecho.numeroActa;
+  renderVehiculos();
+  if (modoCierre) renderCierre();
+  toast(`N° sugerido: ${hecho.numeroActa} (verificá el correlativo de tu dependencia)`);
+}
+document.querySelectorAll('[data-sugerir-acta]').forEach((b) => b.addEventListener('click', sugerirNumeroActa));
+$('#inDependencia').value = leerPerfil().dependencia || '';
+$('#inDependencia').addEventListener('input', (e) => guardarPerfil({ ...leerPerfil(), dependencia: e.target.value.replace(/\D/g, '') }));
+
+// ---------------------------------------------------------------------------
+// Bienvenida, ayuda, novedades y compartir la app
+// ---------------------------------------------------------------------------
+const CLAVE_BIENVENIDA = 'sgvial.bienvenida';
+const CLAVE_VERSION = 'sgvial.version';
+const leerLS = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
+const escribirLS = (k, v) => { try { localStorage.setItem(k, v); } catch { /* sin almacenamiento */ } };
+
+let paso = 0;
+function mostrarBienvenida() {
+  paso = 0;
+  pintarPaso();
+  const dlg = $('#modalBienvenida');
+  if (!dlg.open) dlg.showModal();
+}
+function pintarPaso() {
+  const p = BIENVENIDA[paso];
+  $('#bvIcono').textContent = p.icono;
+  $('#bvTitulo').textContent = p.titulo;
+  $('#bvTexto').textContent = p.texto;
+  $('#bvNota').textContent = p.nota || '';
+  $('#bvNota').classList.toggle('oculto', !p.nota);
+  $('#bvPuntos').replaceChildren(...BIENVENIDA.map((_, i) => el('i', { className: i === paso ? 'activo' : '' })));
+  $('#bvSiguiente').textContent = paso === BIENVENIDA.length - 1 ? 'Empezar ✓' : 'Siguiente →';
+  $('#bvSaltar').classList.toggle('oculto', paso === BIENVENIDA.length - 1);
+}
+function cerrarBienvenida() {
+  escribirLS(CLAVE_BIENVENIDA, '1');
+  escribirLS(CLAVE_VERSION, VERSION_APP); // quien recién conoce la app no necesita las novedades
+  $('#modalBienvenida').close();
+}
+$('#bvSiguiente').addEventListener('click', () => {
+  if (paso < BIENVENIDA.length - 1) { paso++; pintarPaso(); } else cerrarBienvenida();
+});
+$('#bvSaltar').addEventListener('click', cerrarBienvenida);
+$('#modalBienvenida').addEventListener('cancel', () => escribirLS(CLAVE_BIENVENIDA, '1'));
+
+function mostrarNovedades() {
+  escribirLS(CLAVE_VERSION, VERSION_APP);
+  abrirModal({
+    titulo: `🆕 Novedades — versión ${VERSION_APP}`,
+    extra: NOVEDADES.map((n) => el('div', { className: 'nivel' },
+      el('h4', {}, `Versión ${n.version} · ${n.fecha}`),
+      el('ul', {}, ...n.cambios.map((c) => el('li', {}, c))))),
+  });
+}
+
+function compartirApp() {
+  const link = el('a', { href: URL_APP, target: '_blank', rel: 'noopener' }, URL_APP);
+  const enviar = el('button', { type: 'button', className: 'btn-pri' }, '↗ Enviar el link');
+  enviar.addEventListener('click', async () => {
+    const datos = { title: 'SGVial · Sistema Guía Vial', text: 'Ayuda memoria para el Acta A.R.A. Abrilo e instalalo:', url: URL_APP };
+    if (navigator.share) { try { await navigator.share(datos); } catch { /* cancelado */ } } else { await copiar(URL_APP); toast('Link copiado'); }
+  });
+  abrirModal({
+    titulo: '📲 Compartir la app',
+    definicion: 'El otro perito escanea el QR (o abre el link) y elige "Instalar app" o "Agregar a pantalla de inicio".',
+    extra: [el('div', { className: 'qr' }, el('img', { src: 'img/qr-app.svg', alt: 'Código QR de SGVial' })), el('p', { className: 'link-app' }, link), enviar],
+  });
+}
+
+$('#btnAyuda').addEventListener('click', () => {
+  $('#listaFaq').replaceChildren(...FAQ.map(([q, r]) => el('details', {}, el('summary', {}, q), el('p', {}, r))));
+  $('#acercaDe').textContent = `SGVial · Sistema Guía Vial — versión ${VERSION_APP}. Herramienta de apoyo basada en el Instructivo de Actuación de Accidentología Vial (2023), la clasificación de colisiones de López-Muñiz Goñi y la Ley Nacional de Tránsito 24.449. No reemplaza el criterio del perito. Los datos quedan solo en este teléfono.`;
+  $('#modalAyuda').showModal();
+});
+$('#btnVerBienvenida').addEventListener('click', () => { $('#modalAyuda').close(); mostrarBienvenida(); });
+$('#btnVerNovedades').addEventListener('click', () => { $('#modalAyuda').close(); mostrarNovedades(); });
+$('#btnCompartirApp').addEventListener('click', () => { $('#modalAyuda').close(); compartirApp(); });
 
 // ---------------------------------------------------------------------------
 // General
@@ -821,9 +1081,12 @@ renderTodo();
 mostrarTab(tabInicial());
 cargarModelo();
 
+if (!leerLS(CLAVE_BIENVENIDA)) mostrarBienvenida();
+else if (leerLS(CLAVE_VERSION) !== VERSION_APP) mostrarNovedades();
+
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   navigator.serviceWorker.register('./sw.js').catch((e) => console.warn('Service worker:', e));
 }
 
 // Acceso para pruebas automatizadas
-window.__apv = { get hecho() { return hecho; }, elegirPieza, visor, irCierre, irArea };
+window.__apv = { get hecho() { return hecho; }, elegirPieza, visor, irCierre, irArea, mostrarBienvenida };

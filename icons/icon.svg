@@ -1,11 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="96" fill="#14324f"/>
-  <g transform="translate(256 290)">
-    <path d="M-170 40 L-170 -10 Q-168 -30 -140 -36 L-95 -44 L-50 -95 Q-40 -105 -20 -105 L70 -105 Q92 -105 104 -92 L150 -42 Q170 -38 172 -16 L172 40 Z" fill="#d5dbe1"/>
-    <path d="M-36 -86 L-6 -86 L-6 -46 L-78 -46 Z M10 -86 L66 -86 Q78 -86 86 -78 L118 -46 L10 -46 Z" fill="#3a5568"/>
-    <circle cx="-100" cy="42" r="38" fill="#1a1a1a"/><circle cx="-100" cy="42" r="17" fill="#a8b1b9"/>
-    <circle cx="104" cy="42" r="38" fill="#1a1a1a"/><circle cx="104" cy="42" r="17" fill="#a8b1b9"/>
-    <circle cx="150" cy="-10" r="34" fill="#e53935" stroke="#fff" stroke-width="10"/>
+  <!-- SGVial · Sistema Guía Vial — escudo genérico (no es el emblema oficial) y vehículo con punto de impacto -->
+  <rect width="512" height="512" rx="110" fill="#14324f"/>
+  <path d="M256 66 L402 118 L402 250 Q402 384 256 450 Q110 384 110 250 L110 118 Z" fill="#1b4066" stroke="#c9a227" stroke-width="18" stroke-linejoin="round"/>
+  <g transform="translate(256 262)">
+    <rect x="-60" y="-120" width="120" height="240" rx="36" fill="#dfe6ec"/>
+    <path d="M-47 -62 L47 -62 L39 -33 L-39 -33 Z" fill="#5d7a90"/>
+    <path d="M-39 56 L39 56 L47 82 L-47 82 Z" fill="#5d7a90"/>
+    <rect x="-34" y="-24" width="68" height="70" rx="10" fill="#c3ccd4"/>
+    <path d="M-60 -84 Q-60 -120 -24 -120 L6 -120 Q-26 -96 -60 -58 Z" fill="#e53935"/>
   </g>
-  <text x="256" y="420" font-family="Arial, sans-serif" font-size="58" font-weight="700" fill="#fff" text-anchor="middle">A.R.A.</text>
 </svg>

@@ -4,13 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#14324f">
-  <meta name="description" content="Ayuda memoria para la descripción de daños en vehículos y el borrador del Acta A.R.A.">
-  <title>Asistente Pericial Vial</title>
+  <meta name="description" content="SGVial · Sistema Guía Vial: ayuda memoria para la descripción de daños en vehículos y el borrador del Acta A.R.A.">
+  <title>SGVial · Sistema Guía Vial</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="Pericial Vial">
+  <meta name="apple-mobile-web-app-title" content="SGVial">
   <link rel="stylesheet" href="css/app.css">
   <script type="importmap">
     { "imports": { "three": "./vendor/three/three.module.min.js", "three/addons/": "./vendor/three/addons/" } }
@@ -19,10 +19,16 @@
 <body>
   <header class="barra">
     <div class="marca">
-      <strong>Asistente Pericial Vial</strong>
-      <span id="subtituloHecho">Ayuda memoria · Acta A.R.A.</span>
+      <img src="icons/icon.svg" alt="" class="logo" width="34" height="34">
+      <div>
+        <strong>SGVial</strong>
+        <span id="subtituloHecho">Sistema Guía Vial · Acta A.R.A.</span>
+      </div>
     </div>
-    <button class="btn-icono" id="btnHechos" title="Hechos guardados, número de acta y respaldo">📁 Hechos</button>
+    <div class="barra-botones">
+      <button class="btn-icono" id="btnAyuda" title="Ayuda, preguntas frecuentes y novedades">❓</button>
+      <button class="btn-icono" id="btnHechos" title="Hechos guardados, número de acta y respaldo">📁 Hechos</button>
+    </div>
   </header>
 
   <!-- Áreas del hecho (un vehículo por área) + cierre -->
@@ -141,7 +147,7 @@
       <div class="tab oculto" id="tab-cierre">
         <h3 class="cierre-titulo">📋 Cierre del hecho</h3>
         <label class="campo">N° de Acta A.R.A.
-          <input type="text" id="inNumeroActaCierre" placeholder="Ej.: 4408-00001-2025" autocomplete="off">
+          <span class="con-boton"><input type="text" id="inNumeroActaCierre" placeholder="Ej.: 4408-00001-2026" autocomplete="off"><button type="button" class="btn-sec chico" data-sugerir-acta>Sugerir</button></span>
         </label>
         <div id="pendientesActa" class="pendientes oculto"></div>
 
@@ -169,6 +175,9 @@
         <div class="acciones">
           <button type="button" class="btn-sec" id="btnExportarTxtCierre">📄 Archivo .txt</button>
           <button type="button" class="btn-sec" id="btnPdf">🖨 PDF</button>
+        </div>
+        <div class="acciones">
+          <button type="button" class="btn-sec" id="btnExportarFotos">📷 Exportar fotos</button>
         </div>
         <pre id="textoActa" class="acta"></pre>
         <div id="sugerenciasActa" class="sugerencias oculto"></div>
@@ -198,7 +207,10 @@
     <form method="dialog">
       <h3>📁 Hechos</h3>
       <label class="campo">N° de Acta A.R.A. de este hecho
-        <input type="text" id="inNumeroActa" placeholder="Ej.: 4408-00001-2025" autocomplete="off">
+        <span class="con-boton"><input type="text" id="inNumeroActa" placeholder="Ej.: 4408-00001-2026" autocomplete="off"><button type="button" class="btn-sec chico" data-sugerir-acta>Sugerir</button></span>
+      </label>
+      <label class="campo">Código de dependencia <small>(para sugerir el N°: 44 + dependencia + número + año)</small>
+        <input type="text" id="inDependencia" placeholder="Ej.: 08 (La Plata)" inputmode="numeric" maxlength="3" autocomplete="off">
       </label>
       <div class="acciones col">
         <button type="button" class="btn-pri" id="btnExportarTxt">📄 Exportar texto (.txt) para PC / WhatsApp</button>
@@ -217,6 +229,36 @@
       <div class="acciones">
         <button value="cerrar" class="btn-sec">Cerrar</button>
       </div>
+    </form>
+  </dialog>
+
+  <!-- Bienvenida -->
+  <dialog id="modalBienvenida" class="modal bienvenida">
+    <div class="bv-icono" id="bvIcono"></div>
+    <h3 id="bvTitulo"></h3>
+    <p id="bvTexto"></p>
+    <p id="bvNota" class="nota"></p>
+    <div class="bv-puntos" id="bvPuntos"></div>
+    <div class="acciones">
+      <button type="button" class="btn-sec" id="bvSaltar">Saltar</button>
+      <button type="button" class="btn-pri" id="bvSiguiente">Siguiente →</button>
+    </div>
+  </dialog>
+
+  <!-- Ayuda -->
+  <dialog id="modalAyuda" class="modal">
+    <form method="dialog">
+      <h3>❓ Ayuda</h3>
+      <div class="acciones col">
+        <button type="button" class="btn-sec" id="btnVerBienvenida">👋 Ver la bienvenida</button>
+        <button type="button" class="btn-sec" id="btnVerNovedades">🆕 Novedades</button>
+        <button type="button" class="btn-sec" id="btnCompartirApp">📲 Compartir la app (QR)</button>
+      </div>
+      <h4 class="mini">Preguntas frecuentes</h4>
+      <div id="listaFaq" class="faq"></div>
+      <h4 class="mini">Acerca de</h4>
+      <p class="nota" id="acercaDe"></p>
+      <div class="acciones"><button value="cerrar" class="btn-sec">Cerrar</button></div>
     </form>
   </dialog>
 

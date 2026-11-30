@@ -331,3 +331,35 @@ body.modo-cierre .panel { margin-top: 0; border-radius: 0; }
 @media (min-width: 900px) {
   body.modo-cierre .panel { flex: 1 1 auto; max-width: 980px; margin: 0 auto; box-shadow: none; }
 }
+
+/* --- v1.0: marca SGVial, fotos, bienvenida y ayuda --- */
+.marca { flex-direction: row; align-items: center; gap: 10px; }
+.marca > div { display: flex; flex-direction: column; line-height: 1.15; }
+.marca .logo { border-radius: 8px; flex: 0 0 auto; }
+.barra-botones { display: flex; gap: 6px; }
+.con-boton { display: flex; gap: 6px; align-items: center; margin-top: 4px; }
+.con-boton input { margin-top: 0 !important; }
+
+.fotos { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.mini-foto { position: relative; width: 72px; height: 72px; border-radius: 8px; overflow: hidden; background: #eef2f6; border: 1px solid var(--borde); display: grid; place-items: center; font-size: 0.6rem; color: var(--suave); text-align: center; }
+.mini-foto img { width: 100%; height: 100%; object-fit: cover; }
+.mini-foto button { position: absolute; top: 2px; right: 2px; border: 0; border-radius: 50%; width: 22px; height: 22px; background: rgba(0, 0, 0, 0.6); color: #fff; font-size: 0.7rem; cursor: pointer; }
+.fotos.grandes .mini-foto { width: 100%; height: auto; aspect-ratio: 4 / 3; }
+.ref-propia { margin: 8px 0; }
+.ref-propia .acciones > * { flex: 1; text-align: center; }
+
+.bienvenida { text-align: center; }
+.bv-icono { font-size: 3rem; margin: 4px 0; }
+.bienvenida h3 { margin: 4px 0 8px; }
+.bienvenida p { text-align: left; }
+.bv-puntos { display: flex; justify-content: center; gap: 6px; margin: 8px 0 4px; }
+.bv-puntos i { width: 8px; height: 8px; border-radius: 50%; background: var(--borde); }
+.bv-puntos i.activo { background: var(--azul-2); width: 20px; border-radius: 4px; }
+
+.faq details { border: 1px solid var(--borde); border-radius: 8px; padding: 8px 10px; margin-bottom: 6px; font-size: 0.86rem; }
+.faq summary { cursor: pointer; font-weight: 600; color: var(--azul); }
+.faq p { margin: 8px 0 2px; line-height: 1.45; }
+.qr { display: grid; place-items: center; margin: 8px 0; }
+.qr img { width: min(240px, 70vw); height: auto; border-radius: 8px; border: 1px solid var(--borde); }
+.link-app { text-align: center; font-size: 0.75rem; word-break: break-all; }
+button:disabled { opacity: 0.55; cursor: not-allowed; }
