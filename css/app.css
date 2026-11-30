@@ -365,3 +365,4 @@ body.modo-cierre .panel { margin-top: 0; border-radius: 0; }
 button:disabled { opacity: 0.55; cursor: not-allowed; }
 /* Los selectores de archivo se usan a través de su botón (label): nunca se muestran */
 [hidden] { display: none !important; }
+.boton-link { display: block; text-align: center; text-decoration: none; }

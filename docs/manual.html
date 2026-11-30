@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SGVial · Manual de uso</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm 18mm 16mm; }
+  :root { --azul: #14324f; --azul2: #1f5fa8; --dorado: #c9a227; --gris: #eef2f6; --texto: #1d2a36; --suave: #5f6f7e; --rojo: #c62828; }
+  * { box-sizing: border-box; }
+  body { font-family: 'Segoe UI', Roboto, Arial, sans-serif; color: var(--texto); font-size: 10.5pt; line-height: 1.5; margin: 0; background: #fff; }
+  .hoja { max-width: 180mm; margin: 0 auto; }
+  h1 { font-size: 22pt; color: var(--azul); margin: 0 0 4mm; }
+  h2 { font-size: 15pt; color: var(--azul); border-bottom: 2px solid var(--dorado); padding-bottom: 2mm; margin: 9mm 0 4mm; break-after: avoid; }
+  h3 { font-size: 11.5pt; color: var(--azul2); margin: 5mm 0 2mm; break-after: avoid; }
+  p { margin: 0 0 3mm; }
+  ul, ol { margin: 0 0 3mm; padding-left: 6mm; }
+  li { margin-bottom: 1mm; }
+  .salto { break-before: page; }
+  .portada { height: 255mm; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; background: linear-gradient(160deg, #14324f 0%, #1b4066 70%, #24486e 100%); color: #fff; border-radius: 6mm; padding: 20mm; }
+  .portada img.logo { width: 46mm; height: 46mm; margin-bottom: 10mm; }
+  .portada h1 { color: #fff; font-size: 34pt; margin: 0; letter-spacing: 1px; }
+  .portada .sub { font-size: 15pt; color: #c9d6e2; margin: 2mm 0 12mm; }
+  .portada .tit { font-size: 20pt; font-weight: 700; color: var(--dorado); margin-bottom: 4mm; }
+  .portada .ver { font-size: 10pt; color: #c9d6e2; margin-top: 18mm; }
+  .fila { display: flex; gap: 6mm; align-items: flex-start; break-inside: avoid; margin-bottom: 4mm; }
+  .fila .txt { flex: 1; }
+  .cap { width: 52mm; flex: 0 0 52mm; border-radius: 3mm; border: 1px solid #cfd8e0; box-shadow: 0 1mm 3mm rgba(0,0,0,.12); }
+  .cap.chica { width: 44mm; flex-basis: 44mm; }
+  .ancha { width: 100%; border-radius: 3mm; border: 1px solid #cfd8e0; margin: 2mm 0 4mm; }
+  .caja { background: var(--gris); border-left: 4px solid var(--azul2); border-radius: 2mm; padding: 3mm 4mm; margin: 3mm 0; break-inside: avoid; }
+  .caja.aviso { background: #fff8e6; border-left-color: var(--dorado); }
+  .caja.rojo { background: #fdecea; border-left-color: var(--rojo); }
+  table { width: 100%; border-collapse: collapse; margin: 2mm 0 4mm; font-size: 9.5pt; break-inside: auto; }
+  th, td { border: 1px solid #cfd8e0; padding: 1.8mm 2.5mm; text-align: left; vertical-align: top; }
+  th { background: var(--azul); color: #fff; font-weight: 600; }
+  tr:nth-child(even) td { background: #f7f9fb; }
+  .paso { display: inline-block; background: var(--azul2); color: #fff; border-radius: 2mm; padding: 0 2mm; font-weight: 700; font-size: 9.5pt; }
+  .indice { columns: 2; column-gap: 10mm; padding-left: 5mm; }
+  .indice li { break-inside: avoid; }
+  .faq dt { font-weight: 700; color: var(--azul); margin-top: 3mm; break-after: avoid; }
+  .faq dd { margin: 1mm 0 0 0; }
+  .qr { text-align: center; }
+  .qr img { width: 42mm; }
+  code { background: var(--gris); padding: 0 1mm; border-radius: 1mm; font-size: 9.5pt; }
+  @media screen { body { background: #e9edf1; padding: 10mm 0; } .hoja { background: #fff; padding: 14mm; box-shadow: 0 2mm 6mm rgba(0,0,0,.1); } }
+</style>
+</head>
+<body>
+<div class="hoja">
+
+<section class="portada">
+  <img class="logo" src="../icons/icon.svg" alt="">
+  <h1>SGVial</h1>
+  <div class="sub">Sistema Guía Vial</div>
+  <div class="tit">Manual de uso</div>
+  <div>Ayuda memoria para la descripción de daños en vehículos<br>y el borrador del Acta de Relevamiento Accidentológico (A.R.A.)</div>
+  <div class="ver" id="version">Versión 1.0</div>
+</section>
+
+<section class="salto">
+  <h2>Contenido</h2>
+  <ol class="indice">
+    <li>¿Qué es SGVial?</li>
+    <li>Instalación y primer uso</li>
+    <li>La pantalla principal</li>
+    <li>Paso 1 · Vehículo</li>
+    <li>Paso 2 · Daños</li>
+    <li>Paso 3 · Evidencias</li>
+    <li>Más de un vehículo (áreas)</li>
+    <li>Cierre del hecho y exportación</li>
+    <li>Hechos, historial y respaldo</li>
+    <li>Ayuda, novedades y compartir la app</li>
+    <li>Correspondencia con el Acta A.R.A.</li>
+    <li>Criterios que usa la app</li>
+    <li>Preguntas frecuentes</li>
+  </ol>
+
+  <h2>1. ¿Qué es SGVial?</h2>
+  <p><b>SGVial · Sistema Guía Vial</b> es una aplicación para el celular que acompaña al perito en el lugar del hecho de tránsito. Está pensada especialmente para el perito que, por asignación de guardia, cubre un siniestro vial sin ser especialista en accidentología.</p>
+  <ul>
+    <li><b>Estandariza la descripción de los daños</b> con la terminología y la sectorización del Acta A.R.A. (por ejemplo "hundimiento con deformación plástica, excéntrico izquierdo" en lugar de "golpe adelante").</li>
+    <li><b>Ofrece un diccionario visual</b>: cada tipo de daño y cada evidencia tiene una ilustración, su definición y un consejo práctico.</li>
+    <li><b>Arma el borrador de texto</b> para transcribir al acta, con un control de lo que falta.</li>
+  </ul>
+  <div class="caja aviso"><b>Alcance:</b> es una herramienta de apoyo y ayuda memoria. No reemplaza el criterio del perito ni el acta manuscrita. Las sugerencias de dinámica son hipótesis a verificar.</div>
+  <p><b>Fuentes:</b> Instructivo de Actuación — Accidentología Vial (RSPC-DC-IAAV, 2023), Superintendencia de Policía Científica; clasificación de colisiones de López-Muñiz Goñi (citada en el Instructivo); Ley Nacional de Tránsito 24.449.</p>
+
+  <h2>2. Instalación y primer uso</h2>
+  <div class="fila">
+    <div class="txt">
+      <p>SGVial no se descarga de ninguna tienda: se abre desde un link y se instala desde el navegador. No tiene costo.</p>
+      <ol>
+        <li>Escaneá el QR o abrí el link <code id="url">https://prismaseguridarg-beep.github.io/asistente-pericial-vial/</code>.</li>
+        <li><b>Android (Chrome):</b> menú ⋮ → <b>"Instalar app"</b> o "Agregar a pantalla de inicio".</li>
+        <li><b>iPhone (Safari):</b> botón Compartir → <b>"Agregar a inicio"</b>.</li>
+        <li>Queda el ícono del escudo en la pantalla del teléfono, como cualquier app.</li>
+      </ol>
+      <div class="caja"><b>Sin señal:</b> una vez abierta con internet, funciona sin conexión. Las actualizaciones llegan solas la próxima vez que se abre con señal.</div>
+      <div class="caja"><b>Privacidad:</b> todo lo que se carga (datos, daños y fotos) queda <b>solo en el teléfono</b>. No se envía a ningún servidor. Se guarda automáticamente en cada cambio.</div>
+    </div>
+    <div class="qr"><img src="img/qr-app.png" alt="QR de SGVial"><br><small>QR de instalación</small></div>
+  </div>
+  <div class="fila">
+    <img class="cap" src="img/01-bienvenida.jpg" alt="">
+    <div class="txt">
+      <h3>La bienvenida</h3>
+      <p>La primera vez que se abre, la app muestra una bienvenida de seis pantallas que explica para qué sirve cada parte. Se puede volver a ver en cualquier momento desde <b>❓ Ayuda → Ver la bienvenida</b>.</p>
+    </div>
+  </div>
+</section>
+
+<section class="salto">
+  <h2>3. La pantalla principal</h2>
+  <div class="fila">
+    <img class="cap" src="img/02-vehiculo.jpg" alt="">
+    <div class="txt">
+      <ul>
+        <li><b>Barra superior:</b> nombre de la app (o el N° de acta del hecho), <b>❓ Ayuda</b> y <b>📁 Hechos</b>.</li>
+        <li><b>Áreas:</b> cada vehículo es un área, como en el acta (Área A, B…). El hecho empieza solo con el <b>Área A</b>. <b>＋ Vehículo</b> agrega otra. <b>📋 Cierre</b> termina el hecho.</li>
+        <li><b>Visor 3D:</b> el vehículo del área. Se gira arrastrando un dedo y se acerca pellizcando. Los botones <b>Frente · Izq. · 3/4 · Der. · Cola · Techo</b> llevan a vistas rápidas. La flecha celeste del piso marca el frente.</li>
+        <li><b>Colores:</b> <span style="color:#e53935">■</span> pieza seleccionada · <span style="color:#f39c12">■</span> impacto principal · <span style="color:#d4ac0d">■</span> otros daños.</li>
+        <li><b>Pestañas del área:</b> <span class="paso">1 · Vehículo</span> <span class="paso">2 · Daños</span> <span class="paso">3 · Evidencias</span>.</li>
+      </ul>
+      <p>Tipos de vehículo disponibles: automóvil sedán, hatchback de 3 y 5 puertas, camioneta pick-up doble cabina, furgoneta (tipo Kangoo / Partner / Qubo), utilitario (tipo Trafic), camión rígido, colectivo, motocicleta de calle, moto 110 cc (tipo Wave / Blitz) y bicicleta.</p>
+    </div>
+  </div>
+  <img class="ancha" src="img/vehiculos-1.png" alt="Modelos de vehículos" style="width:78%;display:block;margin:2mm auto 3mm">
+
+  <h2>4. Paso 1 · Vehículo</h2>
+  <ol>
+    <li>Elegí el <b>tipo de vehículo</b>: cambia el modelo 3D y las piezas que se pueden marcar.</li>
+    <li>Cargá <b>marca, modelo, patente y color</b>.</li>
+    <li><b>Recordatorio del Factor Vehicular:</b> VTV, RTO y fecha de vencimiento; sistemas de frenos, dirección, eléctricos, elementos sonoros, cinturones y espejos; estado de cada neumático. Se marca con un toque; un segundo toque deja el ítem sin dato. Cada tipo de vehículo muestra solo lo que le corresponde (tacógrafo en camión y colectivo; casco, luces y reflectivos en moto y bicicleta).</li>
+    <li>Tocá <b>"Siguiente: marcar daños →"</b>.</li>
+  </ol>
+</section>
+
+<section class="salto">
+  <h2>5. Paso 2 · Daños</h2>
+  <div class="fila">
+    <img class="cap" src="img/03-piezas-seleccionadas.jpg" alt="">
+    <div class="txt">
+      <h3>Elegir las piezas</h3>
+      <p><b>Tocá la pieza dañada en el visor.</b> Un toque corto selecciona; arrastrar solo gira el vehículo. Podés tocar <b>varias piezas</b> (por ejemplo paragolpes, óptica y guardabarros): cada una se agrega como una <b>solapa</b> con su nombre, su zona y su sector.</p>
+      <p>La app calcula sola la <b>zona del A.R.A.</b> (parte frontal, posterior, lateral izquierdo o derecho, techo) y el <b>sector</b> según el punto exacto que tocaste:</p>
+      <ul>
+        <li>Frente y cola: <b>excéntrico izquierdo · concéntrico · excéntrico derecho</b> (tercios del ancho).</li>
+        <li>Laterales y techo: <b>sector inicial · medio · terminal</b> (tercios del largo).</li>
+      </ul>
+      <p>Tocar de nuevo una pieza ya elegida abre su solapa; para quitarla, se usa la <b>✕</b>. En las piezas centrales de motos y bicicletas (tanque, motor, cuadro) la zona se deduce de la cara tocada y se puede corregir.</p>
+    </div>
+  </div>
+  <div class="fila">
+    <img class="cap" src="img/04-solapa-pieza.jpg" alt="">
+    <div class="txt">
+      <h3>La solapa de cada pieza</h3>
+      <ul>
+        <li><b>Sector A.R.A.:</b> calculado, corregible.</li>
+        <li><b>Tipo de daño:</b> solo los que corresponden a esa pieza (chapa, plástico, cristal, óptica, rueda, piezas mecánicas…). Se pueden marcar varios. El <b>ⓘ</b> muestra la ilustración, la definición y un consejo.</li>
+        <li><b>Magnitud:</b> leve, moderada o grave, con la guía <b>"¿Cómo la elijo?"</b>.</li>
+        <li><b>📷 Foto del daño:</b> abre la cámara o la galería. Las fotos se comprimen, se ven como miniaturas y se quitan con ✕. Certifican el daño y quedan solo en el teléfono.</li>
+      </ul>
+      <p>El encabezado de cada solapa resume lo elegido; si falta el tipo de daño, lo avisa en rojo.</p>
+    </div>
+  </div>
+</section>
+
+<section class="salto">
+  <div class="fila">
+    <img class="cap" src="img/05-datos-comunes.jpg" alt="">
+    <div class="txt">
+      <h3>Datos comunes a las piezas</h3>
+      <ul>
+        <li><b>Origen del daño:</b> por defecto <b>Impacto principal</b> (el primer contacto), que es el que arma la grilla "Ubicación y sentido del impacto" del acta. También está <b>Preexistente</b> y, en "Otros orígenes", <b>secundario, inducido, por remoción y por acarreo</b>. La guía "¿Cómo lo determino?" explica qué indicios mirar.</li>
+        <li><b>Sentido de la deformación:</b> sugerido según la zona. Si es oblicuo, se marcan dos. La guía muestra cada caso con el vehículo visto desde arriba.</li>
+        <li><b>Altura desde el piso (cm):</b> opcional; sirve para cotejar con el otro vehículo.</li>
+        <li><b>Observación:</b> por ejemplo el color de la pintura transferida.</li>
+      </ul>
+      <p>Al tocar <b>"Agregar"</b> se registra un daño por cada pieza.</p>
+    </div>
+  </div>
+  <div class="fila">
+    <img class="cap chica" src="img/06-referencia-dano.jpg" alt="">
+    <img class="cap chica" src="img/07-guia-sentido.jpg" alt="">
+    <img class="cap chica" src="img/08-guia-magnitud.jpg" alt="">
+  </div>
+  <p><b>Diccionario visual.</b> De izquierda a derecha: referencia de un tipo de daño (con la opción <b>"📷 Usar mi foto como referencia"</b>, que la reemplaza por una foto propia en ese teléfono), guía del sentido y guía de magnitud.</p>
+</section>
+
+<section class="salto">
+  <div class="fila">
+    <img class="cap" src="img/09-danos-registrados.jpg" alt="">
+    <div class="txt">
+      <h3>Daños registrados</h3>
+      <p>Debajo del formulario se listan los daños del área, ordenados por origen y redactados como irán en el acta. Cada uno tiene <b>✏️ editar</b>, <b>🗑 eliminar</b> y, si tiene fotos, <b>"📷 N fotos"</b> para verlas.</p>
+      <p>El recuadro <b>💡 Sugerencia</b> resume la grilla del impacto principal y una hipótesis de dinámica (por ejemplo "impacto angular sobre el ángulo delantero izquierdo"). Es orientativa: el perito decide.</p>
+    </div>
+  </div>
+
+  <h2>6. Paso 3 · Evidencias</h2>
+  <div class="fila">
+    <img class="cap chica" src="img/10-evidencias.jpg" alt="">
+    <img class="cap chica" src="img/11-evidencia-referencia.jpg" alt="">
+    <div class="txt">
+      <p>Es <b>opcional</b>. Son las 24 evidencias del Factor Ambiental del acta (huella de frenado, de bloqueo, de derrape, arrastre metálico, hendidura, restos de vidrios, reguero líquido…).</p>
+      <p>Cada una tiene su <b>ⓘ</b> con una ilustración y la <b>definición del Instructivo</b>: sirve como ayuda memoria para reconocerlas en la escena.</p>
+    </div>
+  </div>
+</section>
+
+<section class="salto">
+  <h2>7. Más de un vehículo (áreas)</h2>
+  <div class="fila">
+    <img class="cap" src="img/12-area-b.jpg" alt="">
+    <div class="txt">
+      <p>Tocá <b>＋ Vehículo</b> para agregar el Área B (y C, D… si hace falta). Cada área tiene su vehículo, sus daños y sus evidencias, y arranca por el paso 1. Se pasa de un área a otra tocando su botón; todo queda guardado.</p>
+      <p>Para quitar un área: <b>1 · Vehículo → "Quitar esta área"</b>.</p>
+    </div>
+  </div>
+
+  <h2>8. Cierre del hecho y exportación</h2>
+  <div class="fila">
+    <img class="cap" src="img/14-cierre.jpg" alt="">
+    <div class="txt">
+      <p><b>📋 Cierre</b> reúne todo el hecho:</p>
+      <ul>
+        <li><b>N° de Acta A.R.A.</b> con el botón <b>Sugerir</b> (ver punto 9).</li>
+        <li><b>✅ Control antes de exportar:</b> lo que falta (por ejemplo, un área sin impacto principal o sin patente) y recordatorios del Instructivo (tacógrafo en vehículos pesados, incautación de lámparas si hay ópticas rotas, muestra de pintura si hay transferencia, filamentos y fibras si el parabrisas tiene el impacto principal).</li>
+        <li><b>Daños por área</b> con ✏️ para corregir: lleva al área con el daño abierto.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="fila">
+    <img class="cap" src="img/15-cotejo.jpg" alt="">
+    <div class="txt">
+      <h3>Cotejo entre vehículos</h3>
+      <p>Aparece cuando hay dos o más áreas. Muestra cada vehículo visto desde arriba con las zonas dañadas pintadas, la <b>compatibilidad de alturas</b> (±10 cm) y el <b>tipo de colisión compatible con los daños</b>, con la clasificación del Instructivo: topetazo, alcance, embestida, raspado.</p>
+      <h3>Tipo de colisión en el acta</h3>
+      <p>Por defecto el texto dice <b>"Tipo de colisión: a determinar (art. 247 del C.P.P.)"</b>. Se puede agregar "de acuerdo a los daños relevados, compatible con…" o no incluirlo.</p>
+    </div>
+  </div>
+</section>
+
+<section class="salto">
+  <div class="fila">
+    <img class="cap" src="img/16-acta.jpg" alt="">
+    <div class="txt">
+      <h3>El texto del acta</h3>
+      <p>Organizado como la hoja "Individualización de los vehículos intervinientes" (una por área): datos del vehículo, VTV/RTO, <b>ubicación y sentido del impacto principal</b>, <b>descripción de daños</b> agrupada por origen, verificaciones, observaciones, evidencias y, al final, las consideraciones accidentológicas. Puede salir en <b>MAYÚSCULAS</b>, como se transcribe al acta.</p>
+      <h3>Exportar</h3>
+      <ul>
+        <li><b>📋 Copiar</b> y <b>↗ Compartir</b> (WhatsApp, mail).</li>
+        <li><b>📄 Archivo .txt</b>: para leerlo en la PC o en WhatsApp Web de la delegación. Incluye aparte las sugerencias y los pendientes, marcados "no transcribir".</li>
+        <li><b>🖨 PDF</b>: imprime solo el texto del acta.</li>
+        <li><b>📷 Exportar fotos</b>: todas las fotos del hecho, con nombres por área y pieza (por ejemplo <code>ARA_4408-00001-2026_AreaA_paragolpes_del_1.jpg</code>).</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>9. Hechos, historial y respaldo</h2>
+  <div class="fila">
+    <img class="cap chica" src="img/13-hechos.jpg" alt="">
+    <div class="txt">
+      <ul>
+        <li><b>N° de acta sugerido:</b> cargá una sola vez el <b>código de dependencia</b> (por ejemplo 08) y "Sugerir" arma el número con el formato del Instructivo: <b>44 + dependencia – número correlativo – año</b> (ej.: 4408-00001-2026). Verificá el correlativo de tu dependencia.</li>
+        <li><b>Historial:</b> "Guardar en el historial" y "Nuevo hecho" (que guarda el actual). Desde el historial se reabre o elimina cada hecho.</li>
+        <li><b>Respaldo (.json):</b> para pasar un hecho a otro teléfono. No incluye las fotos: se exportan aparte desde el Cierre.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>10. Ayuda, novedades y compartir la app</h2>
+  <div class="fila">
+    <img class="cap chica" src="img/17-ayuda.jpg" alt="">
+    <img class="cap chica" src="img/18-compartir-qr.jpg" alt="">
+    <div class="txt">
+      <p><b>❓ Ayuda</b> tiene la bienvenida, las <b>preguntas frecuentes</b>, las <b>novedades</b> de cada versión (también aparecen solas al actualizarse) y <b>"Compartir la app"</b>, que muestra el QR y el link para que otro perito la instale.</p>
+    </div>
+  </div>
+</section>
+
+<section class="salto">
+  <h2>11. Correspondencia con el Acta A.R.A.</h2>
+  <table>
+    <tr><th>Acta A.R.A. (hoja por área)</th><th>Dónde está en SGVial</th></tr>
+    <tr><td>Área ___ (letra)</td><td>Botones Área A, B, C…</td></tr>
+    <tr><td>Tipo, marca, modelo, patente, color</td><td>1 · Vehículo</td></tr>
+    <tr><td>VTV / RTO / fecha de vencimiento</td><td>1 · Vehículo → Recordatorio del Factor Vehicular</td></tr>
+    <tr><td>Ubicación y sentido del impacto (filas parte frontal, posterior, lateral izquierdo, lateral derecho; columnas de sentido, concéntrico/excéntrico y sector)</td><td>2 · Daños → daños con origen "Impacto principal": zona y sector se calculan al tocar; el sentido en "Sentido de la deformación". En el texto: "UBICACIÓN Y SENTIDO DEL IMPACTO PRINCIPAL"</td></tr>
+    <tr><td>Sistemas de frenos, dirección, eléctricos, elementos sonoros, cinturones</td><td>1 · Vehículo → Recordatorio</td></tr>
+    <tr><td>Estado de neumáticos y espejos retrovisores</td><td>1 · Vehículo → Recordatorio</td></tr>
+    <tr><td>Observaciones del Factor Vehicular</td><td>"DESCRIPCIÓN DE DAÑOS" del texto + Observaciones del vehículo</td></tr>
+    <tr><td>Factor Ambiental — Evidencias</td><td>3 · Evidencias</td></tr>
+    <tr><td>Consideraciones accidentológicas — Tipo de colisión</td><td>📋 Cierre → "Tipo de colisión en el acta"</td></tr>
+    <tr><td>N° de acta (44 + dependencia – número – año)</td><td>📁 Hechos / 📋 Cierre → Sugerir</td></tr>
+  </table>
+  <div class="caja aviso">El acta se sigue completando en forma manuscrita, en letra imprenta mayúscula, como indica el Instructivo. SGVial prepara el borrador y recuerda lo que falta.</div>
+
+  <h2>12. Criterios que usa la app</h2>
+  <h3>Sectorización</h3>
+  <p>Según el Instructivo (Anexos I y III): en frente y cola, <b>excéntrico izquierdo / concéntrico / excéntrico derecho</b>; en los laterales, <b>sector inicial / medio / terminal</b>. Las descripciones se hacen <b>tomando como referencia la posición del conductor</b>.</p>
+  <h3>Origen del daño</h3>
+  <p>Impacto principal, secundarios, inducidos, por remoción y por acarreo (Instructivo, Anexo III), más preexistente.</p>
+  <h3>Magnitud (criterio orientativo)</h3>
+  <table>
+    <tr><th>Magnitud</th><th>Criterio</th></tr>
+    <tr><td>Leve</td><td>Deformación superficial (hasta ~3 cm). La pieza conserva su forma; no afecta piezas vecinas.</td></tr>
+    <tr><td>Moderada</td><td>La pieza pierde su forma (~3 a 10 cm) o se rompe y afecta piezas vecinas. No compromete la estructura.</td></tr>
+    <tr><td>Grave</td><td>Más de ~10 cm o compromiso de la estructura (largueros, parantes, piso, techo, habitáculo, tren rodante).</td></tr>
+  </table>
+  <p>El Instructivo no fija umbrales de magnitud. Este criterio es de redacción propia y se apoya en lo que el Anexo III pide medir; prevalece el criterio del perito.</p>
+  <h3>Tipo de colisión</h3>
+  <p>Clasificación de López-Muñiz Goñi citada en el Instructivo: <b>topetazo</b> (central, excéntrico o angular), <b>alcance</b> (central o excéntrico), <b>embestida</b> (colisión lateral), <b>raspado</b> (positivo en sentidos opuestos, negativo en el mismo sentido); en accidentes simples, <b>choque</b>, <b>vuelco</b> (tonel o vuelta de campana) y, en vehículos de dos ruedas, <b>caída</b>. La app indica con qué tipo son <b>compatibles</b> los daños; la determinación queda para el informe pericial.</p>
+</section>
+
+<section class="salto">
+  <h2>13. Preguntas frecuentes</h2>
+  <dl class="faq" id="faq"></dl>
+  <div class="caja" style="margin-top:8mm"><b>SGVial · Sistema Guía Vial</b> — <span id="pie"></span></div>
+</section>
+
+</div>
+<script type="module">
+  import { FAQ, VERSION_APP, URL_APP } from '../js/data/ayuda.js';
+  document.getElementById('faq').innerHTML = FAQ.map(([q, r]) => `<dt>${q}</dt><dd>${r}</dd>`).join('');
+  document.getElementById('version').textContent = `Versión ${VERSION_APP}`;
+  document.getElementById('url').textContent = URL_APP;
+  document.getElementById('pie').textContent = `Manual de uso, versión ${VERSION_APP}. Herramienta de apoyo: no reemplaza el criterio del perito. Los datos quedan solo en el teléfono de cada perito.`;
+  document.title = 'SGVial · Manual de uso';
+  window.listo = true;
+</script>
+</body>
+</html>

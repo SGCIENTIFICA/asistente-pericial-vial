@@ -52,6 +52,12 @@ sw.js, manifest.webmanifest  PWA
 
 Link de la app: https://prismaseguridarg-beep.github.io/asistente-pericial-vial/ — el QR está en `img/qr-app.png` (se regenera con `npm run qr`).
 
+## Documentación
+
+- `docs/SGVial_Manual_de_uso.pdf` — manual completo con capturas (también enlazado desde ❓ Ayuda).
+- `docs/SGVial_Instructivo_QR.pdf` — instructivo de una página con el QR de instalación.
+- Se regeneran desde `docs/manual.html` y `docs/instructivo.html` con `node tools/generar-pdf.cjs` (con el servidor local corriendo).
+
 ## Publicar una actualización
 
 1. Hacer los cambios y subir `VERSION` en `sw.js` y `VERSION_APP` en `js/data/ayuda.js`.

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SGVial · Instructivo rápido</title>
+<style>
+  @page { size: A4; margin: 0; }
+  :root { --azul: #14324f; --azul2: #1f5fa8; --dorado: #c9a227; --gris: #eef2f6; --texto: #1d2a36; --suave: #5f6f7e; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Segoe UI', Roboto, Arial, sans-serif; color: var(--texto); }
+  .pagina { width: 210mm; height: 297mm; display: flex; flex-direction: column; overflow: hidden; background: #fff; margin: 0 auto; }
+  header { background: linear-gradient(160deg, #14324f, #1b4066); color: #fff; padding: 12mm 14mm 10mm; display: flex; gap: 8mm; align-items: center; }
+  header img { width: 30mm; height: 30mm; }
+  header h1 { margin: 0; font-size: 30pt; letter-spacing: .5px; }
+  header .sub { font-size: 13pt; color: #c9d6e2; }
+  header .lema { font-size: 11pt; color: var(--dorado); font-weight: 700; margin-top: 2mm; }
+  main { flex: 1; padding: 9mm 14mm 6mm; display: grid; grid-template-columns: 1fr 62mm; gap: 8mm; }
+  h2 { font-size: 13pt; color: var(--azul); margin: 0 0 3mm; border-bottom: 2px solid var(--dorado); padding-bottom: 1.5mm; }
+  p, li { font-size: 10.5pt; line-height: 1.45; }
+  ul, ol { margin: 0 0 4mm; padding-left: 5mm; }
+  li { margin-bottom: 1.5mm; }
+  .qr { background: var(--gris); border-radius: 5mm; padding: 6mm 5mm; text-align: center; }
+  .qr img { width: 50mm; height: 50mm; }
+  .qr b { display: block; color: var(--azul); font-size: 12pt; margin-bottom: 3mm; }
+  .qr small { display: block; font-size: 7.5pt; color: var(--suave); word-break: break-all; margin-top: 2mm; }
+  .instalar { margin-top: 6mm; font-size: 9.5pt; }
+  .instalar p { font-size: 9.5pt; margin: 0 0 2mm; }
+  .pasos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; margin: 2mm 0 5mm; }
+  .paso { border: 1px solid #cfd8e0; border-radius: 4mm; padding: 3mm; text-align: center; }
+  .paso img { width: 100%; border-radius: 2mm; border: 1px solid #e1e7ed; }
+  .paso b { display: block; color: var(--azul2); font-size: 10pt; margin: 2mm 0 1mm; }
+  .paso span { font-size: 8.5pt; color: var(--suave); line-height: 1.35; display: block; }
+  .caja { background: #fff8e6; border-left: 4px solid var(--dorado); border-radius: 2mm; padding: 3mm 4mm; font-size: 9.5pt; }
+  footer { padding: 4mm 14mm 8mm; font-size: 8pt; color: var(--suave); border-top: 1px solid #e1e7ed; }
+</style>
+</head>
+<body>
+<div class="pagina">
+  <header>
+    <img src="../icons/icon.svg" alt="">
+    <div>
+      <h1>SGVial</h1>
+      <div class="sub">Sistema Guía Vial · Ayuda memoria para el Acta A.R.A.</div>
+      <div class="lema">Describí los daños con la terminología del acta, desde el celular.</div>
+    </div>
+  </header>
+  <main>
+    <div>
+      <h2>¿Para qué sirve?</h2>
+      <ul>
+        <li>Tocás la pieza dañada en un <b>modelo 3D</b> y la app calcula la <b>zona y el sector</b> del A.R.A. (concéntrico / excéntrico, inicial / medio / terminal).</li>
+        <li><b>Diccionario visual</b>: ilustración y definición de cada daño y de las 24 evidencias del Factor Ambiental.</li>
+        <li>Arma el <b>texto para transcribir al acta</b>, avisa lo que falta y lo comparte por WhatsApp, .txt o PDF.</li>
+        <li><b>12 tipos de vehículo</b>: autos, pick-up, furgoneta, utilitario, camión, colectivo, motos y bicicleta.</li>
+      </ul>
+      <h2>Cómo se usa</h2>
+      <div class="pasos">
+        <div class="paso"><img src="img/02-vehiculo.jpg" alt=""><b>1 · Vehículo</b><span>Tipo, patente, VTV y recordatorios del Factor Vehicular.</span></div>
+        <div class="paso"><img src="img/03-piezas-seleccionadas.jpg" alt=""><b>2 · Daños</b><span>Tocá las piezas: cada una con su tipo de daño, magnitud y 📷 foto.</span></div>
+        <div class="paso"><img src="img/14-cierre.jpg" alt=""><b>📋 Cierre</b><span>Control, cotejo entre vehículos y texto del acta para exportar.</span></div>
+      </div>
+      <div class="caja"><b>🔒 Privado y sin señal:</b> funciona sin internet una vez instalada y todo queda <b>solo en tu teléfono</b>. Es una herramienta de apoyo: no reemplaza el criterio del perito.</div>
+    </div>
+    <aside>
+      <div class="qr">
+        <b>Escaneá para instalar</b>
+        <img src="img/qr-app.png" alt="QR de SGVial">
+        <small id="url">https://prismaseguridarg-beep.github.io/asistente-pericial-vial/</small>
+      </div>
+      <div class="instalar">
+        <p><b>Android (Chrome):</b> abrí el link → menú ⋮ → <b>Instalar app</b>.</p>
+        <p><b>iPhone (Safari):</b> abrí el link → Compartir → <b>Agregar a inicio</b>.</p>
+        <p>Gratis. Sin tiendas. Se actualiza sola.</p>
+        <p><b>¿Dudas?</b> En la app: <b>❓ Ayuda</b> → preguntas frecuentes y bienvenida.</p>
+      </div>
+    </aside>
+  </main>
+  <footer>SGVial · Sistema Guía Vial — basado en el Instructivo de Actuación de Accidentología Vial (2023) y la Ley Nacional de Tránsito 24.449. <span id="ver"></span></footer>
+</div>
+<script type="module">
+  import { VERSION_APP, URL_APP } from '../js/data/ayuda.js';
+  document.getElementById('url').textContent = URL_APP;
+  document.getElementById('ver').textContent = `Versión ${VERSION_APP}.`;
+  window.listo = true;
+</script>
+</body>
+</html>
