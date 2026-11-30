@@ -1,6 +1,6 @@
 // Service worker: guarda la app en el teléfono para que funcione sin internet.
 // Al publicar una versión nueva, cambiar VERSION para que se actualice la caché.
-const VERSION = 'sgvial-v1.0.3';
+const VERSION = 'sgvial-v1.0.4';
 const ARCHIVOS = [
   './',
   './index.html',
@@ -68,7 +68,7 @@ function conLimite(promesa, ms) {
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
   e.respondWith(
-    conLimite(fetch(e.request), 4000)
+    conLimite(fetch(e.request, { cache: 'no-cache' }), 4000)
       .then((resp) => {
         if (resp.ok) {
           const copia = resp.clone();

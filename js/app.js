@@ -1092,3 +1092,4 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
 
 // Acceso para pruebas automatizadas
 window.__apv = { get hecho() { return hecho; }, elegirPieza, visor, irCierre, irArea, mostrarBienvenida };
+window.__sgvialLista = true;
