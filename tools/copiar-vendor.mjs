@@ -1,5 +1,5 @@
 // Copia las partes de Three.js que usa la app a /vendor para funcionar sin internet.
-import { mkdirSync, copyFileSync } from 'node:fs';
+import { mkdirSync, copyFileSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -16,5 +16,7 @@ for (const [de, a] of archivos) {
   const destino = join(RAIZ, 'vendor', a);
   mkdirSync(dirname(destino), { recursive: true });
   copyFileSync(join(T, de), destino);
+  // Sin import maps (Safari < 16.4): los complementos importan three por ruta relativa
+  if (a.startsWith('three/addons/')) writeFileSync(destino, readFileSync(destino, 'utf8').replaceAll("from 'three';", "from '../../three.module.min.js';"));
   console.log('✔ vendor/' + a);
 }

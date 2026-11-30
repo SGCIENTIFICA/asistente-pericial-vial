@@ -366,3 +366,17 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
 /* Los selectores de archivo se usan a través de su botón (label): nunca se muestran */
 [hidden] { display: none !important; }
 .boton-link { display: block; text-align: center; text-decoration: none; }
+
+/* --- Compatibilidad con Safari / iOS anteriores --- */
+body { height: 100vh; height: 100dvh; }
+dialog:not([open]) { display: none; }
+.sin-dialog dialog[open] {
+  display: block; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  z-index: 100; max-height: 88vh; overflow: auto; background: #fff; color: var(--texto);
+  box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.6);
+}
+.error-app {
+  position: fixed; inset: auto 10px 10px 10px; z-index: 200; background: #fdecea; color: #7f1d1d;
+  border: 2px solid #c62828; border-radius: 12px; padding: 12px; font-size: 0.85rem; line-height: 1.4;
+}
+.error-app pre { white-space: pre-wrap; word-break: break-word; font-size: 0.7rem; margin: 8px 0 0; max-height: 30vh; overflow: auto; }

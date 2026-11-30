@@ -1,6 +1,7 @@
 // Controlador principal de la interfaz.
 // Flujo: Área A (1 · Vehículo → 2 · Daños → 3 · Evidencias) → "+ Vehículo" si hace falta → Cierre del hecho.
 
+import { prepararDialogos } from './compat.js';
 import { Visor3D } from './visor3d.js';
 import { VEHICULOS, VERIFICACIONES, NEUMATICOS, NEUMATICOS_MOTO, ESTADOS_NEUMATICO } from './data/vehiculos.js';
 import { zonaDesdeNormal } from './data/piezas.js';
@@ -38,6 +39,7 @@ const conSvg = (clase, svg) => {
 const mayus1 = (s) => s[0].toUpperCase() + s.slice(1);
 const ORIGENES_VISIBLES = ['principal', 'preexistente']; // el resto se muestra con "Otros orígenes"
 
+prepararDialogos();
 let hecho = cargarHecho();
 let borrador = null; // daño en edición (una o varias piezas)
 let modoCierre = false; // true = solapa "Cierre del hecho"

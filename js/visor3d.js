@@ -1,8 +1,8 @@
 // Visor 3D: carga el modelo .glb, detecta el toque sobre una pieza y la resalta.
 
-import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import * as THREE from '../vendor/three/three.module.min.js';
+import { OrbitControls } from '../vendor/three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from '../vendor/three/addons/loaders/GLTFLoader.js';
 import { piezaDeObjeto } from './data/piezas.js';
 
 export const COLORES = {
@@ -48,7 +48,7 @@ export class Visor3D {
     piso.position.y = -0.001;
     this.piso = piso;
     this.scene.add(piso);
-    this.flecha = this.#flechaFrente();
+    this.flecha = this._flechaFrente();
     this.scene.add(this.flecha);
     this.escala = 1;
 
@@ -67,14 +67,14 @@ export class Visor3D {
     this.controls.enablePan = false;
     this.vista('3/4');
 
-    this.#escucharToques();
-    new ResizeObserver(() => this.#ajustar()).observe(contenedor);
-    this.#ajustar();
-    this.#loop();
+    this._escucharToques();
+    new ResizeObserver(() => this._ajustar()).observe(contenedor);
+    this._ajustar();
+    this._loop();
   }
 
   /** Flecha en el piso que indica el FRENTE del vehículo. */
-  #flechaFrente() {
+  _flechaFrente() {
     const s = new THREE.Shape();
     s.moveTo(0, 0.35); s.lineTo(0.22, 0); s.lineTo(0.08, 0); s.lineTo(0.08, -0.2);
     s.lineTo(-0.08, -0.2); s.lineTo(-0.08, 0); s.lineTo(-0.22, 0); s.closePath();
@@ -140,16 +140,16 @@ export class Visor3D {
       m.position.set(punto.x, punto.y, punto.z);
       this.marcadores.add(m);
     }
-    this.#pintar();
+    this._pintar();
   }
 
   /** Piezas con daños registrados: Map(id → 'principal' | 'otro'). */
   marcarDanadas(mapa) {
     this.danadas = mapa;
-    this.#pintar();
+    this._pintar();
   }
 
-  #pintar() {
+  _pintar() {
     if (!this.modelo) return;
     this.modelo.traverse((o) => {
       if (!o.isMesh) return;
@@ -170,7 +170,7 @@ export class Visor3D {
     });
   }
 
-  #escucharToques() {
+  _escucharToques() {
     const el = this.renderer.domElement;
     const activos = new Set();
     let inicio = null;
@@ -190,13 +190,13 @@ export class Visor3D {
       const dur = performance.now() - era.t;
       // Solo es "toque" si casi no se movió: así girar el vehículo no selecciona piezas
       if (mov > 8 || dur > 600) return;
-      this.#elegir(e);
+      this._elegir(e);
     };
     el.addEventListener('pointerup', (e) => fin(e, false));
     el.addEventListener('pointercancel', (e) => fin(e, true));
   }
 
-  #elegir(e) {
+  _elegir(e) {
     if (!this.modelo) return;
     const rect = this.renderer.domElement.getBoundingClientRect();
     const p = new THREE.Vector2(
@@ -225,7 +225,7 @@ export class Visor3D {
     }
   }
 
-  #ajustar() {
+  _ajustar() {
     const { clientWidth: w, clientHeight: h } = this.contenedor;
     if (!w || !h) return;
     this.renderer.setSize(w, h);
@@ -235,8 +235,8 @@ export class Visor3D {
     this.camera.updateProjectionMatrix();
   }
 
-  #loop() {
-    requestAnimationFrame(() => this.#loop());
+  _loop() {
+    requestAnimationFrame(() => this._loop());
     this.controls.update();
     this.renderer.render(this.scene, this.camera);
   }
