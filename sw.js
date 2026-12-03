@@ -1,53 +1,38 @@
-// Service worker: guarda la app en el teléfono para que funcione sin internet.
-// Al publicar una versión nueva, cambiar VERSION para que se actualice la caché.
-const VERSION = 'sgvial-v1.1.1';
+// Service worker de SGVial (generado por tools/build.mjs — no editar a mano).
+// Guarda la app en el teléfono para que funcione sin señal.
+const VERSION = 'sgvial-v1.2.0';
 const ARCHIVOS = [
-  './',
-  './index.html',
-  './manifest.webmanifest',
-  './css/app.css',
-  './js/app.js',
-  './js/visor3d.js',
-  './js/reglas.js',
-  './js/acta.js',
-  './js/almacen.js',
-  './js/cotejo.js',
-  './js/data/ilustraciones.js',
-  './js/data/piezas.js',
-  './js/data/danos.js',
-  './js/data/evidencias.js',
-  './js/data/vehiculos.js',
-  './vendor/three/three.module.min.js',
-  './vendor/three/addons/controls/OrbitControls.js',
-  './vendor/three/addons/loaders/GLTFLoader.js',
-  './vendor/three/addons/utils/BufferGeometryUtils.js',
-  './modelos/sedan.glb',
-  './modelos/hatch5.glb',
-  './modelos/hatch3.glb',
-  './modelos/camioneta.glb',
-  './modelos/moto.glb',
-  './modelos/moto110.glb',
-  './modelos/furgoneta.glb',
-  './modelos/utilitario.glb',
-  './modelos/colectivo.glb',
-  './modelos/camion.glb',
-  './js/pendientes.js',
-  './js/fotos.js',
-  './js/compat.js',
-  './js/registro.js',
-  './js/data/config.js',
-  './js/data/ayuda.js',
-  './img/qr-app.svg',
-  './icons/icon-maskable-512.png',
-  './icons/apple-touch-icon.png',
-  './modelos/bici.glb',
-  './icons/icon.svg',
-  './icons/icon-192.png',
-  './icons/icon-512.png',
+  "./",
+  "./index.html",
+  "./manifest.webmanifest",
+  "./css/app.css?v=1.2.0",
+  "./app.bundle.js?v=1.2.0",
+  "./modelos/bici.glb",
+  "./modelos/camion.glb",
+  "./modelos/camioneta.glb",
+  "./modelos/colectivo.glb",
+  "./modelos/furgoneta.glb",
+  "./modelos/hatch3.glb",
+  "./modelos/hatch5.glb",
+  "./modelos/moto.glb",
+  "./modelos/moto110.glb",
+  "./modelos/sedan.glb",
+  "./modelos/utilitario.glb",
+  "./icons/icon.svg",
+  "./icons/icon-192.png",
+  "./icons/icon-512.png",
+  "./icons/icon-maskable-512.png",
+  "./icons/apple-touch-icon.png",
+  "./img/qr-app.svg"
 ];
 
+// Instalación tolerante: cada archivo se guarda por separado (si uno falla, los demás quedan)
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(ARCHIVOS)).then(() => self.skipWaiting()));
+  e.waitUntil(
+    caches.open(VERSION)
+      .then((c) => Promise.allSettled(ARCHIVOS.map((u) => fetch(u, { cache: 'reload' }).then((r) => (r.ok ? c.put(u, r) : null)))))
+      .then(() => self.skipWaiting()),
+  );
 });
 
 self.addEventListener('activate', (e) => {
@@ -58,8 +43,6 @@ self.addEventListener('activate', (e) => {
   );
 });
 
-// Red primero (así el teléfono recibe las actualizaciones); si no hay señal o la red
-// tarda más de 4 segundos, se usa la copia guardada en el teléfono.
 function conLimite(promesa, ms) {
   return new Promise((ok, mal) => {
     const t = setTimeout(() => mal(new Error('tiempo')), ms);
@@ -67,22 +50,48 @@ function conLimite(promesa, ms) {
   });
 }
 
+async function guardar(req, resp) {
+  if (resp && resp.ok && resp.type === 'basic') {
+    const c = await caches.open(VERSION);
+    await c.put(req, resp.clone());
+  }
+  return resp;
+}
+
 self.addEventListener('fetch', (e) => {
-  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (url.origin !== location.origin) return;
+
+  // Página: red primero (para recibir actualizaciones); sin señal o red muy lenta, la copia guardada
+  if (req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('.html')) {
+    // La página principal se guarda siempre como ./index.html (aunque la URL traiga ?r=…)
+    const esApp = url.pathname.endsWith('/') || url.pathname.endsWith('/index.html');
+    const clave = esApp ? './index.html' : url.pathname;
+    e.respondWith(
+      conLimite(fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }), 6000)
+        .then((r) => guardar(clave, r))
+        .catch(async () => (await caches.match(clave)) || (esApp ? await caches.match('./') : null) || Response.error()),
+    );
+    return;
+  }
+
+  // Archivos con versión (?v=…): nunca cambian → primero la copia guardada
+  if (url.searchParams.has('v')) {
+    e.respondWith(
+      caches.match(req).then((enCache) => enCache || fetch(req).then((r) => guardar(req, r)))
+        .catch(async () => (await caches.match(req, { ignoreSearch: true })) || Response.error()),
+    );
+    return;
+  }
+
+  // Resto (modelos, íconos, imágenes, PDF): copia guardada al instante y actualización de fondo
   e.respondWith(
-    conLimite(fetch(e.request, { cache: 'no-cache' }), 4000)
-      .then((resp) => {
-        if (resp.ok) {
-          const copia = resp.clone();
-          caches.open(VERSION).then((c) => c.put(e.request, copia));
-        }
-        return resp;
-      })
-      .catch(async () => {
-        const enCache = await caches.match(e.request, { ignoreSearch: true });
-        if (enCache) return enCache;
-        if (e.request.mode === 'navigate') return caches.match('./index.html');
-        return Response.error();
-      }),
+    caches.match(req).then((enCache) => {
+      const red = fetch(req).then((r) => guardar(req, r)).catch(() => null);
+      if (enCache) { e.waitUntil(red); return enCache; }
+      return red.then((r) => r || Response.error());
+    }),
   );
 });

@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="SGVial">
-  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/app.css?v=1.2.0">
 </head>
 <body>
   <header class="barra">
@@ -285,10 +285,14 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <!-- Si algo falla al arrancar, se muestra el error en pantalla (en lugar de quedar trabada) -->
+  <!-- Arranque seguro: si algo falla, se repara solo una vez; si sigue fallando, muestra el error -->
   <div id="errorApp" class="error-app" hidden></div>
   <script>
     (function () {
+      var CLAVE = 'sgvialAutoReparacion';
+      function leerSesion() { try { return sessionStorage.getItem(CLAVE); } catch (e) { return '1'; } }
+      function marcarSesion() { try { sessionStorage.setItem(CLAVE, '1'); } catch (e) { /* sin almacenamiento */ } }
+
       function mostrar(msg) {
         var c = document.getElementById('errorApp');
         if (!c) return;
@@ -299,7 +303,10 @@
           '<pre></pre>';
         c.querySelector('pre').textContent = msg + '\n' + navigator.userAgent;
       }
-      window.addEventListener('error', function (e) { mostrar(e.message + (e.filename ? ' (' + e.filename.split('/').pop() + ':' + e.lineno + ')' : '')); });
+      window.addEventListener('error', function (e) {
+        if (e && e.target && e.target !== window) return; // fallas de carga de archivos: las maneja __fallaCarga
+        mostrar((e.message || 'Error') + (e.filename ? ' (' + e.filename.split('/').pop() + ':' + e.lineno + ')' : ''));
+      });
       window.addEventListener('unhandledrejection', function (e) { mostrar(String(e.reason && (e.reason.stack || e.reason.message) || e.reason)); });
       window.__mostrarError = mostrar;
 
@@ -320,19 +327,32 @@
         Promise.all(tareas).catch(function () {}).then(function () { location.replace(location.pathname + '?r=' + Date.now()); });
       };
 
-      // Si a los 15 segundos la app no terminó de arrancar, se ofrece repararla
+      // Primera falla: reparación automática (una vez por sesión). Si vuelve a fallar: aviso con botón.
+      function autoReparar(motivo) {
+        if (window.__sgvialLista) return;
+        if (!leerSesion()) {
+          marcarSesion();
+          var c = document.getElementById('errorApp');
+          if (c) { c.hidden = false; c.innerHTML = '<b>Actualizando SGVial…</b><br>Un momento, se está descargando la versión vigente.'; }
+          window.__repararApp();
+        } else {
+          mostrar(motivo);
+        }
+      }
+      window.__fallaCarga = function () { autoReparar('No se pudo descargar app.bundle.js (revisá la conexión).'); };
+      // Si solo está tardando (red lenta) no se fuerza nada: se ofrece reparar y el aviso se va solo al abrir
       setTimeout(function () {
         if (window.__sgvialLista) return;
         var c = document.getElementById('errorApp');
         if (!c || !c.hidden) return;
         c.hidden = false;
-        c.innerHTML = '<b>La app está tardando en abrir.</b><br>Puede ser una versión vieja guardada en este navegador. ' +
-          'Tocá el botón para repararla (tus datos y fotos no se borran).' +
+        c.className = 'error-app suave';
+        c.innerHTML = '<b>SGVial está tardando en abrir…</b><br>Si la conexión es lenta, esperá unos segundos más. ' +
+          'Si no abre, tocá el botón (tus datos no se borran).' +
           '<button type="button" class="btn-pri" style="margin-top:8px" onclick="window.__repararApp()">🔧 Reparar y recargar</button>';
-      }, 15000);
+      }, 25000);
     })();
   </script>
-  <script nomodule>window.__mostrarError('Este navegador no soporta módulos de JavaScript.');</script>
-  <script type="module" src="js/app.js" onerror="window.__mostrarError('No se pudo cargar js/app.js')"></script>
+  <script src="app.bundle.js?v=1.2.0" defer onerror="window.__fallaCarga()"></script>
 </body>
 </html>

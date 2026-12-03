@@ -382,3 +382,4 @@ dialog:not([open]) { display: none; }
 .error-app pre { white-space: pre-wrap; word-break: break-word; font-size: 0.7rem; margin: 8px 0 0; max-height: 30vh; overflow: auto; }
 .aviso-registro { align-items: flex-start; font-size: 0.78rem; color: var(--suave); }
 .aviso-registro input { margin-top: 2px; flex: 0 0 auto; }
+.error-app.suave { background: #fff8e6; color: #5c4400; border-color: #c9a227; }

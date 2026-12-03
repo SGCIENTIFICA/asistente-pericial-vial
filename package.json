@@ -8,9 +8,11 @@
     "modelos": "node tools/generar-modelos.mjs",
     "vendor": "node tools/copiar-vendor.mjs",
     "serve": "python3 -m http.server 8080",
-    "qr": "node tools/generar-qr.mjs"
+    "qr": "node tools/generar-qr.mjs",
+    "build": "node tools/build.mjs"
   },
   "devDependencies": {
+    "esbuild": "^0.24.0",
     "qrcode": "^1.5.4",
     "three": "0.160.0"
   }

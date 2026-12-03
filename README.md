@@ -45,7 +45,10 @@ tools/ilustraciones.html   catálogo de todas las ilustraciones
 js/cotejo.js               diagrama de zonas y cotejo entre vehículos
 js/data/ilustraciones.js   ilustraciones SVG de daños, evidencias y magnitud
 vendor/three/           Three.js r160 (copia local para funcionar sin internet)
-sw.js, manifest.webmanifest  PWA
+app.bundle.js           TODO el código en un solo archivo (generado por npm run build — no editar)
+sw.js                   funcionamiento sin señal (generado por npm run build — no editar)
+tools/build.mjs         arma app.bundle.js, versiona index.html y regenera sw.js
+manifest.webmanifest    PWA
 ```
 
 ## Instalar y compartir
@@ -64,14 +67,16 @@ La primera vez, cada perito se registra (jerarquía, nombre, legajo, dependencia
 
 ## Publicar una actualización
 
-1. Hacer los cambios y subir `VERSION` en `sw.js` y `VERSION_APP` en `js/data/ayuda.js`.
+1. Hacer los cambios en `js/` o `css/` y subir `VERSION_APP` en `js/data/ayuda.js`.
 2. Agregar la versión en `NOVEDADES` (`js/data/ayuda.js`): se muestra sola a cada perito al abrir la app.
-3. Subir a `main`: GitHub Pages publica en 1–2 minutos y los teléfonos se actualizan al abrir la app con señal.
+3. `npm run build` — arma `app.bundle.js` (un solo archivo: así Safari/iPhone no queda a medio cargar), pone la versión en `index.html` y regenera `sw.js`. **Sin este paso los cambios no se ven en la app publicada.**
+4. Subir a `main` (incluidos `app.bundle.js`, `sw.js` e `index.html`): GitHub Pages publica en 1–2 minutos y los teléfonos se actualizan al abrir la app con señal.
 
 ## Desarrollo
 
 ```bash
-npm install          # solo para regenerar modelos o actualizar vendor/
+npm install          # una vez
+npm run build        # después de cada cambio en js/ o css/
 npm run modelos      # regenera modelos/*.glb
 npm run serve        # http://localhost:8080
 ```

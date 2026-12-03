@@ -1,6 +1,6 @@
 // Textos de bienvenida, preguntas frecuentes y novedades de SGVial.
 
-export const VERSION_APP = '1.1.0';
+export const VERSION_APP = '1.2.0';
 export const URL_APP = 'https://prismaseguridarg-beep.github.io/asistente-pericial-vial/';
 
 /** Pantallas de bienvenida: qué hace cada parte de la app, a grandes rasgos. */
@@ -60,6 +60,14 @@ export const FAQ = [
 
 /** Novedades por versión (la más reciente primero). */
 export const NOVEDADES = [
+  {
+    version: '1.2.0',
+    fecha: '03/12/2026',
+    cambios: [
+      'iPhone / Safari: la app ahora se carga como un solo archivo, más rápido y sin quedar a medio abrir con señal débil.',
+      'Si algo no llega a cargar, la app se repara sola y vuelve a abrir (sin borrar tus datos).',
+    ],
+  },
   {
     version: '1.1.0',
     fecha: '30/11/2026',

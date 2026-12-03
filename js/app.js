@@ -1153,3 +1153,9 @@ try {
 // Acceso para pruebas automatizadas
 window.__apv = { get hecho() { return hecho; }, elegirPieza, visor, irCierre, irArea, mostrarBienvenida };
 window.__sgvialLista = true;
+// Arrancó bien: se quita un aviso de "tardando" y se permite una nueva auto-reparación en el futuro
+(() => {
+  const aviso = document.getElementById('errorApp');
+  if (aviso && aviso.classList.contains('suave')) aviso.hidden = true;
+  try { sessionStorage.removeItem('sgvialAutoReparacion'); } catch { /* sin almacenamiento */ }
+})();
