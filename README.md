@@ -12,6 +12,7 @@ Ayuda memoria para peritos de Policía Científica que deben relevar un hecho de
 
 | Función | Detalle |
 |---|---|
+| 📍 Lugar del hecho | Primera solapa de cada hecho (hoja de datos generales del acta): vía (calle, avenida, autopista, ruta, otros), altura/km, intersección, geolocalización por GPS, clima, iluminación, preservación, estado y **tipo de calzada con ilustraciones** (asfalto, hormigón, adoquinado, empedrado, ripio, mejorado, tierra), seca / húmeda / mojada / con agua, sustancias (barro, aceite, arena, hielo), particularidades, reductor de velocidad, semáforos y señalización (Anexo L, Ley 24.449). Sale en el acta como "LUGAR DEL HECHO". |
 | Visor 3D | Modelos low-poly (`.glb`, 110–185 KB cada uno): sedán, hatchback 3 y 5 puertas, camioneta pick-up doble cabina, furgoneta (tipo Kangoo/Partner/Qubo), utilitario (tipo Trafic), colectivo, camión rígido sin acoplado, motocicleta de calle, moto 110 cc (tipo Wave/Blitz) y bicicleta. En las piezas centrales de la moto (tanque, motor, horquilla…) la zona se deduce de la cara tocada. Girar no selecciona piezas: solo el toque. Se pueden tocar **varias piezas** y registrar el daño una sola vez. Colores: rojo = seleccionada, naranja = impacto principal, amarillo = otros daños. |
 | Diccionario visual | Ilustración técnica propia (SVG) para cada tipo de daño y cada evidencia del Factor Ambiental, más una guía orientativa de magnitud (leve / moderada / grave). |
 | Cotejo | Diagrama de zonas dañadas de cada vehículo, compatibilidad de alturas y tipo de colisión con la clasificación del Instructivo (López-Muñiz Goñi): topetazo, alcance, embestida, raspado. |
@@ -37,7 +38,7 @@ js/visor3d.js           Three.js: carga del modelo, toque y resaltado
 js/reglas.js            zona/sector A.R.A., sentido sugerido, dinámica probable
 js/acta.js              generación del texto del acta
 js/almacen.js           guardado local en el teléfono
-js/data/                catálogos: piezas, daños, evidencias, vehículos
+js/data/                catálogos: piezas, daños, evidencias, vehículos, lugar del hecho (js/data/lugar.js)
 modelos/*.glb           modelos 3D generados
 tools/generar-modelos.mjs  genera los .glb por código
 tools/visor-modelos.html   visor de desarrollo para revisar los modelos

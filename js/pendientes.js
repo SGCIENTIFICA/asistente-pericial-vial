@@ -3,6 +3,7 @@
 
 import { VEHICULOS, VERIFICACIONES, NEUMATICOS, NEUMATICOS_MOTO } from './data/vehiculos.js';
 import { analizarHecho } from './reglas.js';
+import { lugarSinDatos } from './data/lugar.js';
 
 /**
  * Devuelve una lista de { nivel: 'falta' | 'revisar', texto }.
@@ -14,6 +15,21 @@ export function pendientes(hecho) {
   const revisar = (texto) => out.push({ nivel: 'revisar', texto });
 
   if (!hecho.numeroActa) falta('Sin N° de Acta A.R.A. (📁 Hechos).');
+
+  // Lugar del hecho (hoja de datos generales)
+  const l = hecho.lugar;
+  if (lugarSinDatos(l)) {
+    revisar('Lugar del hecho: sin datos (📍 Lugar): vía, clima, iluminación, preservación y calzada.');
+  } else {
+    const sin = [
+      !l.via && 'tipo de vía', !l.altura?.trim() && !l.interseccion?.trim() && 'altura o intersección', !l.clima?.length && 'clima',
+      !l.iluminacion && 'iluminación', !l.preservacion && 'preservación', !l.estadoCalzada && 'estado de la calzada',
+      !l.tipoCalzada && 'tipo de calzada', !l.condicion && 'calzada seca / húmeda / mojada', !l.reductor && 'reductor de velocidad',
+      !l.semaforos && 'semáforos', !l.senalizacion && 'señalización',
+    ].filter(Boolean);
+    if (sin.length) revisar(`Lugar del hecho: sin dato de ${sin.join(', ')}.`);
+    if (l.condicion === 'agua') revisar('Lugar del hecho: acumulación de agua — evaluar hidroplaneo (aquaplaning) y el estado de los neumáticos.');
+  }
 
   for (const v of hecho.vehiculos) {
     const def = VEHICULOS[v.tipo];

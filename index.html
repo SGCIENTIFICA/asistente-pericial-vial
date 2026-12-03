@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="SGVial">
-  <link rel="stylesheet" href="css/app.css?v=1.2.0">
+  <link rel="stylesheet" href="css/app.css?v=1.3.0">
 </head>
 <body>
   <header class="barra">
@@ -56,6 +56,14 @@
         <button role="tab" data-tab="vehiculo">1 · Vehículo</button>
         <button role="tab" data-tab="danos" class="activa">2 · Daños</button>
         <button role="tab" data-tab="evidencias">3 · Evidencias</button>
+      </div>
+
+      <!-- LUGAR DEL HECHO (hoja de datos generales del acta; una vez por hecho) -->
+      <div class="tab oculto" id="tab-lugar">
+        <h3 class="cierre-titulo">📍 Lugar del hecho</h3>
+        <p class="nota">Hoja de datos generales del Acta A.R.A. — "Del lugar del hecho". Todo es opcional: completá lo que relevás al llegar. Después seguís con los vehículos.</p>
+        <div id="formLugar"></div>
+        <button type="button" class="btn-pri" id="btnLugarSiguiente">Siguiente: Área A · Vehículo →</button>
       </div>
 
       <!-- 1 · VEHÍCULO -->
@@ -353,6 +361,6 @@
       }, 25000);
     })();
   </script>
-  <script src="app.bundle.js?v=1.2.0" defer onerror="window.__fallaCarga()"></script>
+  <script src="app.bundle.js?v=1.3.0" defer onerror="window.__fallaCarga()"></script>
 </body>
 </html>

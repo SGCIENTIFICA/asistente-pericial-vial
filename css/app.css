@@ -383,3 +383,40 @@ dialog:not([open]) { display: none; }
 .aviso-registro { align-items: flex-start; font-size: 0.78rem; color: var(--suave); }
 .aviso-registro input { margin-top: 2px; flex: 0 0 auto; }
 .error-app.suave { background: #fff8e6; color: #5c4400; border-color: #c9a227; }
+
+/* --- v1.3: Lugar del hecho --- */
+.vehiculos .btn-lugar { background: #7a4b12; border-color: #a8681c; color: #fff4e5; }
+.vehiculos .btn-lugar.activa { background: #fff; color: #7a4b12; border-color: #fff; }
+body.modo-lugar .visor-wrap, body.modo-lugar #pestanasArea { display: none; }
+body.modo-lugar .panel { margin-top: 0; border-radius: 0; }
+@media (min-width: 900px) {
+  body.modo-lugar .panel { flex: 1 1 auto; max-width: 980px; margin: 0 auto; box-shadow: none; }
+}
+.bloque-lugar { border: 1px solid var(--borde); border-radius: var(--radio); padding: 10px 10px 2px; margin-bottom: 12px; background: #fff; }
+.bloque-lugar h4 { margin: 0 0 10px; color: var(--azul); font-size: 0.95rem; }
+.rotulo { display: block; margin-bottom: 6px; }
+.rotulo small { font-weight: 400; color: var(--suave); }
+.chips-dobles { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.tarjetas { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 8px; }
+.tarjetas.chicas { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); }
+.tarjeta {
+  display: flex; flex-direction: column; gap: 2px; text-align: left; padding: 0 0 7px; overflow: hidden;
+  border: 2px solid var(--borde); border-radius: 10px; background: #fff; cursor: pointer; font: inherit; color: var(--texto, #1d2a36);
+}
+.tarjeta-ilu { aspect-ratio: 16 / 10; width: 100%; line-height: 0; background: #e3e8ed; }
+.tarjeta-ilu svg { width: 100%; height: 100%; display: block; }
+.tarjeta strong { font-size: 0.82rem; padding: 4px 8px 0; }
+.tarjeta small { font-size: 0.7rem; font-weight: 400; color: var(--suave); padding: 0 8px; line-height: 1.25; }
+.tarjeta.activa { border-color: var(--azul-2); box-shadow: 0 0 0 2px var(--azul-2) inset; }
+.tarjeta.activa strong::before { content: '✓ '; color: var(--azul-2); }
+#btnLugarSiguiente { margin-top: 4px; }
+@supports not (aspect-ratio: 1) {
+  .tarjeta-ilu { height: 0; padding-top: 62.5%; position: relative; }
+  .tarjeta-ilu svg { position: absolute; top: 0; left: 0; }
+}
+.vehiculos .cuenta.ok { background: #2e8b57; }
+@media (max-width: 430px) {
+  .vehiculos { gap: 5px; padding: 6px 8px; }
+  .vehiculos button { padding: 5px 10px; }
+  .vehiculos .mas .texto-largo { display: none; }
+}

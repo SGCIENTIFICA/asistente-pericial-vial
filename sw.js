@@ -1,12 +1,12 @@
 // Service worker de SGVial (generado por tools/build.mjs — no editar a mano).
 // Guarda la app en el teléfono para que funcione sin señal.
-const VERSION = 'sgvial-v1.2.0';
+const VERSION = 'sgvial-v1.3.0';
 const ARCHIVOS = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
-  "./css/app.css?v=1.2.0",
-  "./app.bundle.js?v=1.2.0",
+  "./css/app.css?v=1.3.0",
+  "./app.bundle.js?v=1.3.0",
   "./modelos/bici.glb",
   "./modelos/camion.glb",
   "./modelos/camioneta.glb",

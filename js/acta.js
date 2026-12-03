@@ -4,6 +4,11 @@ import { TIPOS_DANO, ORIGENES, SENTIDOS } from './data/danos.js';
 import { EVIDENCIAS } from './data/evidencias.js';
 import { VEHICULOS, VERIFICACIONES, NEUMATICOS, NEUMATICOS_MOTO } from './data/vehiculos.js';
 import { ZONAS, SECTORES, resumenImpacto, sugerenciasVehiculo, analizarHecho } from './reglas.js';
+import {
+  AMBITOS, VIAS, JURISDICCIONES, CLIMAS, ILUMINACIONES, CONDICIONES_ILUMINACION, PRESERVACIONES,
+  ESTADOS_CALZADA, TIPOS_CALZADA, CONDICIONES_CALZADA, SUSTANCIAS, PARTICULARIDADES, REDUCTORES,
+  ESTADOS_SEMAFORO, SENALES, lugarSinDatos,
+} from './data/lugar.js';
 
 const listar = (arr) => (arr.length <= 1 ? arr.join('') : `${arr.slice(0, -1).join(', ')} y ${arr[arr.length - 1]}`);
 
@@ -33,6 +38,56 @@ export function describirDano(d, catalogo) {
   txt += '.';
   if (d.obs?.trim()) txt += ` ${d.obs.trim().replace(/\.?$/, '.')}`;
   return txt;
+}
+
+const sinEmoji = (txt) => txt.replace(/^[^\p{L}\d]+/u, '');
+const punto = (txt) => txt.trim().replace(/\.?$/, '.');
+
+/** Hoja de datos generales — "Del lugar del hecho" (mismo orden que el acta). */
+export function bloqueLugar(l) {
+  if (lugarSinDatos(l)) return [];
+  const L = ['LUGAR DEL HECHO:'];
+  if (l.localidad?.trim()) L.push(`Lugar: ${punto(l.localidad)}`);
+  if (l.via || l.viaNombre?.trim()) {
+    let via = l.via ? VIAS[l.via].nombre.toUpperCase() : '';
+    if (l.viaNombre?.trim()) via += `${via ? ': ' : ''}${l.viaNombre.trim()}`;
+    if (l.jurisdiccion && (l.via === 'ruta' || l.via === 'autopista')) via += ` (${JURISDICCIONES[l.jurisdiccion].toLowerCase()})`;
+    L.push(`Calle – Avenida – Autopista – Ruta – Otros: ${punto(via)}`);
+  }
+  if (l.altura?.trim()) L.push(`Altura: ${punto(l.altura)}`);
+  if (l.geo?.trim()) L.push(`Geolocalización: ${punto(l.geo)}`);
+  if (l.interseccion?.trim()) L.push(`Intersección: ${punto(l.interseccion)}`);
+  if (l.clima?.length) L.push(`Clima: ${listar(l.clima.map((c) => sinEmoji(CLIMAS[c]).toLowerCase()))}.`);
+  if (l.iluminacion || l.iluminacionCond) {
+    L.push(`Iluminación: ${[l.iluminacion && sinEmoji(ILUMINACIONES[l.iluminacion]).toUpperCase(), l.iluminacionCond && CONDICIONES_ILUMINACION[l.iluminacionCond].toUpperCase()].filter(Boolean).join(' — ')}.`);
+  }
+  if (l.preservacion) L.push(`Preservación: ${PRESERVACIONES[l.preservacion].nombre.toUpperCase()}.${l.preservacionObs?.trim() ? ` Observaciones: ${punto(l.preservacionObs)}` : ''}`);
+  if (l.estadoCalzada || l.tipoCalzada) {
+    const tipo = l.tipoCalzada === 'otro' ? l.tipoCalzadaOtro?.trim() : TIPOS_CALZADA[l.tipoCalzada]?.acta;
+    L.push(`Estado de la calzada: ${[l.estadoCalzada && ESTADOS_CALZADA[l.estadoCalzada].nombre.toUpperCase(), tipo && `Tipo: ${tipo}`].filter(Boolean).join(' — ')}.`);
+  }
+  if (l.reductor) {
+    const tipos = [...(l.reductorTipos || []).map((t) => REDUCTORES[t]?.acta).filter(Boolean), l.reductorOtro?.trim()].filter(Boolean);
+    L.push(`Reductor de velocidad: ${l.reductor === 'si' ? 'SÍ' : 'NO'}${l.reductor === 'si' && tipos.length ? `. Tipo: ${listar(tipos)}` : ''}.`);
+  }
+  const ctl = [];
+  if (l.semaforos) ctl.push(`Semáforos: ${l.semaforos === 'si' ? `SÍ${l.semaforosEstado ? ` (${ESTADOS_SEMAFORO[l.semaforosEstado].toLowerCase()})` : ''}` : 'NO'}`);
+  if (l.senalizacion) {
+    const senales = (l.senales || []).map((x) => (x === 'velocidad' && l.velocidadMax?.trim() ? `velocidad máxima ${l.velocidadMax.trim()} km/h` : SENALES[x]));
+    ctl.push(`Señalización: ${l.senalizacion === 'si' ? `SÍ${senales.length ? ` (${listar(senales)})` : ''}` : 'NO'}`);
+  }
+  if (ctl.length) L.push(`${ctl.join(' · ')}.`);
+  // Observaciones: el Instructivo pide volcar aquí el ámbito (vía pública, ruta nacional o provincial),
+  // las particularidades de la calzada y si está seca, húmeda o con agua.
+  const obs = [];
+  if (l.ambito) obs.push(punto(AMBITOS[l.ambito].acta));
+  const cond = [l.condicion && CONDICIONES_CALZADA[l.condicion].acta, ...(l.sustancias || []).map((x) => `con ${SUSTANCIAS[x].acta}`)].filter(Boolean);
+  if (cond.length) obs.push(punto(`Calzada: ${listar(cond).replace(/^calzada /, '')}`));
+  if (l.particularidades?.length) obs.push(punto(`Particularidades: ${listar(l.particularidades.map((x) => PARTICULARIDADES[x].toLowerCase()))}`));
+  if (l.obs?.trim()) obs.push(punto(l.obs));
+  if (obs.length) L.push(`Observaciones: ${obs.join(' ')}`);
+  L.push('');
+  return L;
 }
 
 function bloqueVehiculo(v) {
@@ -109,8 +164,15 @@ function bloqueVehiculo(v) {
 export function generarActa(hecho, { incluirSugerencias = true } = {}) {
   const L = [];
   L.push(`BORRADOR PARA ACTA A.R.A.${hecho.numeroActa ? ` N° ${hecho.numeroActa}` : ''}`);
-  L.push('Hoja: Individualización de los vehículos intervinientes (una por área) — Factor Vehicular y Factor Ambiental');
   L.push('(Ayuda memoria: verificar y transcribir según criterio pericial)');
+  L.push('');
+
+  const lugar = bloqueLugar(hecho.lugar);
+  if (lugar.length) {
+    L.push('Hoja: Datos generales — Del lugar del hecho');
+    L.push(...lugar);
+  }
+  L.push('Hoja: Individualización de los vehículos intervinientes (una por área) — Factor Vehicular y Factor Ambiental');
   L.push('');
 
   for (const v of hecho.vehiculos) L.push(...bloqueVehiculo(v));

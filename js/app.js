@@ -25,6 +25,11 @@ import {
 } from './fotos.js';
 import { BIENVENIDA, FAQ, NOVEDADES, VERSION_APP, URL_APP } from './data/ayuda.js';
 import { RESPONSABLE_REGISTRO } from './data/config.js';
+import {
+  AMBITOS, VIAS, JURISDICCIONES, CLIMAS, ILUMINACIONES, CONDICIONES_ILUMINACION, PRESERVACIONES,
+  ESTADOS_CALZADA, TIPOS_CALZADA, CONDICIONES_CALZADA, SUSTANCIAS, PARTICULARIDADES, REDUCTORES,
+  ESTADOS_SEMAFORO, SENALES, ILU_CALZADA, ILU_CONDICION, ILU_SUSTANCIA, ILU_REDUCTOR, lugarSinDatos,
+} from './data/lugar.js';
 import { usuario, guardarUsuario, sincronizarRegistro, registrarIngreso } from './registro.js';
 
 const $ = (s) => document.querySelector(s);
@@ -45,6 +50,7 @@ prepararDialogos();
 let hecho = cargarHecho();
 let borrador = null; // daño en edición (una o varias piezas)
 let modoCierre = false; // true = solapa "Cierre del hecho"
+let modoLugar = false; // true = solapa "Lugar del hecho"
 let verOtrosOrigenes = false;
 const veh = () => hecho.vehiculos[hecho.activo];
 const def = (v = veh()) => VEHICULOS[v.tipo];
@@ -99,19 +105,23 @@ async function cargarModelo() {
 }
 
 // ---------------------------------------------------------------------------
-// Áreas del hecho (Área A, + Vehículo, Cierre)
+// Lugar del hecho, áreas (Área A, + Vehículo) y Cierre
 // ---------------------------------------------------------------------------
 function renderVehiculos() {
   const nav = $('#tabsVehiculos');
   nav.replaceChildren();
+  const lugar = el('button', { className: 'btn-lugar' + (modoLugar ? ' activa' : ''), title: 'Lugar del hecho: vía, clima, iluminación y calzada' }, '📍 Lugar');
+  if (!lugarSinDatos(hecho.lugar)) lugar.append(el('span', { className: 'cuenta ok' }, '✓'));
+  lugar.addEventListener('click', irLugar);
+  nav.append(lugar);
   hecho.vehiculos.forEach((v, i) => {
-    const b = el('button', { className: !modoCierre && i === hecho.activo ? 'activa' : '' },
+    const b = el('button', { className: !modoCierre && !modoLugar && i === hecho.activo ? 'activa' : '' },
       `${VEHICULOS[v.tipo].icono} Área ${v.area}${v.datos.patente ? ' · ' + v.datos.patente : ''}`);
     if (v.danos.length) b.append(el('span', { className: 'cuenta' }, String(v.danos.length)));
     b.addEventListener('click', () => irArea(i));
     nav.append(b);
   });
-  const mas = el('button', { className: 'mas' }, '＋ Vehículo');
+  const mas = el('button', { className: 'mas', title: 'Agregar otro vehículo (nueva área)' }, '＋', el('span', { className: 'texto-largo' }, ' Vehículo'));
   mas.addEventListener('click', agregarVehiculo);
   nav.append(mas);
   const cierre = el('button', { className: 'btn-cierre' + (modoCierre ? ' activa' : ''), title: 'Cierre del hecho: cotejo, acta y exportación' }, '📋 Cierre');
@@ -123,9 +133,10 @@ function renderVehiculos() {
 
 function irArea(i, tab) {
   const cambia = i !== hecho.activo;
-  const veniaDeCierre = modoCierre;
+  const veniaDeCierre = modoCierre || modoLugar;
   modoCierre = false;
-  document.body.classList.remove('modo-cierre');
+  modoLugar = false;
+  document.body.classList.remove('modo-cierre', 'modo-lugar');
   hecho.activo = i;
   guardar();
   if (cambia) cerrarPieza();
@@ -140,10 +151,25 @@ const tabInicial = () => (veh().danos.length || Object.values(veh().datos).some(
 function irCierre() {
   cerrarPieza();
   modoCierre = true;
+  modoLugar = false;
+  document.body.classList.remove('modo-lugar');
   document.body.classList.add('modo-cierre');
   renderVehiculos();
   mostrarTab('cierre');
 }
+
+function irLugar() {
+  cerrarPieza();
+  modoLugar = true;
+  modoCierre = false;
+  document.body.classList.remove('modo-cierre');
+  document.body.classList.add('modo-lugar');
+  renderVehiculos();
+  mostrarTab('lugar');
+}
+
+/** Un hecho recién empezado arranca por el Lugar del hecho. */
+const hechoEnBlanco = () => !hechoTieneDatos(hecho) && lugarSinDatos(hecho.lugar);
 
 function agregarVehiculo() {
   const usadas = new Set(hecho.vehiculos.map((v) => v.area));
@@ -562,6 +588,153 @@ function renderEvidencias() {
 }
 $('#inObsEvidencias').addEventListener('input', (e) => { veh().evidenciasObs = e.target.value; guardar(); });
 
+
+// ---------------------------------------------------------------------------
+// Lugar del hecho (hoja de datos generales del acta: una vez por hecho)
+// ---------------------------------------------------------------------------
+const lugar = () => hecho.lugar;
+let condicionalesLugar = []; // partes que se muestran según otra respuesta
+
+/** Chips de una o varias opciones; tocar la opción elegida la desmarca. */
+function chipsLugar(clave, opciones, { multi = false } = {}) {
+  const cont = el('div', { className: 'chips' });
+  const pintar = () => cont.querySelectorAll('.chip').forEach((c) => {
+    const v = lugar()[clave];
+    c.classList.toggle('activo', multi ? v.includes(c.dataset.valor) : v === c.dataset.valor);
+  });
+  for (const [id, op] of Object.entries(opciones)) {
+    const b = el('button', { type: 'button', title: op.ayuda || '' }, typeof op === 'string' ? op : `${op.icono ? op.icono + ' ' : ''}${op.nombre}`);
+    const chip = el('span', { className: 'chip' }, b);
+    chip.dataset.valor = id;
+    b.addEventListener('click', () => {
+      const l = lugar();
+      if (multi) l[clave] = l[clave].includes(id) ? l[clave].filter((x) => x !== id) : [...l[clave], id];
+      else l[clave] = l[clave] === id ? '' : id;
+      pintar();
+      cambioLugar();
+    });
+    cont.append(chip);
+  }
+  pintar();
+  return cont;
+}
+
+/** Tarjetas con ilustración (tipo y condición de la calzada, reductores). */
+function tarjetasLugar(clave, opciones, ilustraciones, { multi = false, chicas = false } = {}) {
+  const cont = el('div', { className: 'tarjetas' + (chicas ? ' chicas' : '') });
+  const pintar = () => cont.querySelectorAll('.tarjeta').forEach((c) => {
+    const v = lugar()[clave];
+    const on = multi ? v.includes(c.dataset.valor) : v === c.dataset.valor;
+    c.classList.toggle('activa', on);
+    c.setAttribute('aria-pressed', String(on));
+  });
+  for (const [id, op] of Object.entries(opciones)) {
+    const b = el('button', { type: 'button', className: 'tarjeta' },
+      conSvg('tarjeta-ilu', ilustraciones[id]()), el('strong', {}, op.nombre));
+    if (op.desc && !chicas) b.append(el('small', {}, op.desc));
+    b.dataset.valor = id;
+    b.addEventListener('click', () => {
+      const l = lugar();
+      if (multi) l[clave] = l[clave].includes(id) ? l[clave].filter((x) => x !== id) : [...l[clave], id];
+      else l[clave] = l[clave] === id ? '' : id;
+      pintar();
+      cambioLugar();
+    });
+    cont.append(b);
+  }
+  pintar();
+  return cont;
+}
+
+function textoLugar(clave, etiqueta, { placeholder = '', area = false, extra } = {}) {
+  const input = el(area ? 'textarea' : 'input', { placeholder });
+  if (area) input.rows = 3; else input.type = 'text';
+  input.value = lugar()[clave] || '';
+  input.dataset.lugar = clave;
+  input.addEventListener('input', () => { lugar()[clave] = input.value; cambioLugar(false); });
+  return el('label', { className: 'campo' }, etiqueta, extra ? el('span', { className: 'con-boton' }, input, extra) : input);
+}
+
+const rotulo = (texto, nodo, ayuda) => el('div', { className: 'campo' }, el('span', { className: 'rotulo' }, texto, ayuda ? el('small', {}, ` ${ayuda}`) : ''), nodo);
+const bloque = (titulo, ...hijos) => el('section', { className: 'bloque-lugar' }, el('h4', {}, titulo), ...hijos);
+function siLugar(nodo, visible) {
+  condicionalesLugar.push({ nodo, visible });
+  return nodo;
+}
+
+function cambioLugar(repintar = true) {
+  guardar();
+  for (const c of condicionalesLugar) c.nodo.hidden = !c.visible(lugar());
+  if (repintar || lugarSinDatos(lugar()) !== !$('#tabsVehiculos .btn-lugar .cuenta')) renderVehiculos();
+}
+
+function botonGps() {
+  const b = el('button', { type: 'button', className: 'btn-sec chico' }, '📍 GPS');
+  b.addEventListener('click', () => {
+    if (!navigator.geolocation) return toast('Este navegador no permite obtener la ubicación');
+    b.disabled = true;
+    b.textContent = '⏳';
+    const fin = () => { b.disabled = false; b.textContent = '📍 GPS'; };
+    navigator.geolocation.getCurrentPosition((p) => {
+      const { latitude: la, longitude: lo, accuracy: ac } = p.coords;
+      lugar().geo = `${la.toFixed(6)}, ${lo.toFixed(6)} (±${Math.round(ac)} m)`;
+      const input = $('#formLugar [data-lugar="geo"]');
+      if (input) input.value = lugar().geo;
+      cambioLugar();
+      fin();
+      toast('Ubicación cargada (queda solo en este teléfono)');
+    }, (e) => {
+      fin();
+      toast(e.code === 1 ? 'Permiso de ubicación denegado: habilitalo en el navegador' : 'No se pudo obtener la ubicación: probá al aire libre o cargala a mano');
+    }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 60000 });
+  });
+  return b;
+}
+
+function renderLugar() {
+  condicionalesLugar = [];
+  const esRuta = (l) => l.via === 'ruta' || l.via === 'autopista';
+  $('#formLugar').replaceChildren(
+    bloque('🛣️ Ubicación',
+      rotulo('Ámbito', chipsLugar('ambito', AMBITOS)),
+      textoLugar('localidad', 'Lugar', { placeholder: 'Ej.: Quilmes — Bernal' }),
+      rotulo('Calle – Avenida – Autopista – Ruta – Otros', chipsLugar('via', VIAS)),
+      textoLugar('viaNombre', 'Nombre de la vía', { placeholder: 'Ej.: Av. Calchaquí · Ruta Prov. 36' }),
+      siLugar(rotulo('Jurisdicción de la ruta', chipsLugar('jurisdiccion', JURISDICCIONES)), esRuta),
+      el('div', { className: 'grid-2' },
+        textoLugar('altura', 'Altura / km', { placeholder: 'Ej.: 3500 · km 42,5' }),
+        textoLugar('interseccion', 'Intersección', { placeholder: 'Ej.: y José Hernández' })),
+      textoLugar('geo', 'Geolocalización', { placeholder: 'Latitud, longitud', extra: botonGps() })),
+    bloque('🌤️ Clima, iluminación y preservación',
+      rotulo('Clima', chipsLugar('clima', CLIMAS, { multi: true }), '(al momento del relevamiento)'),
+      rotulo('Iluminación', el('div', { className: 'chips-dobles' }, chipsLugar('iluminacion', ILUMINACIONES), chipsLugar('iluminacionCond', CONDICIONES_ILUMINACION))),
+      rotulo('Preservación', chipsLugar('preservacion', PRESERVACIONES), '(al arribo del grupo pericial)'),
+      siLugar(textoLugar('preservacionObs', 'Observaciones de la preservación', { placeholder: 'Ej.: vehículos removidos antes del arribo' }), (l) => l.preservacion && l.preservacion !== 'completa')),
+    bloque('🛤️ Calzada',
+      rotulo('Estado de la calzada', chipsLugar('estadoCalzada', ESTADOS_CALZADA), '(para el tránsito de vehículos)'),
+      rotulo('Tipo', tarjetasLugar('tipoCalzada', TIPOS_CALZADA, ILU_CALZADA)),
+      siLugar(textoLugar('tipoCalzadaOtro', 'Otro tipo de calzada', { placeholder: 'Ej.: carpeta asfáltica sobre empedrado' }), (l) => l.tipoCalzada === 'otro'),
+      rotulo('¿Seca, húmeda o mojada?', tarjetasLugar('condicion', CONDICIONES_CALZADA, ILU_CONDICION)),
+      rotulo('Sobre la calzada', tarjetasLugar('sustancias', SUSTANCIAS, ILU_SUSTANCIA, { multi: true, chicas: true }), '(opcional, varias)'),
+      rotulo('Particularidades de interés pericial', chipsLugar('particularidades', PARTICULARIDADES, { multi: true }), '(van a observaciones)')),
+    bloque('🚦 Reductores, semáforos y señalización',
+      rotulo('Reductor de velocidad', chipsLugar('reductor', { si: 'Sí', no: 'No' })),
+      siLugar(el('div', {},
+        rotulo('Tipo de reductor', tarjetasLugar('reductorTipos', REDUCTORES, ILU_REDUCTOR, { multi: true, chicas: true })),
+        textoLugar('reductorOtro', 'Otro tipo', { placeholder: 'Opcional' })), (l) => l.reductor === 'si'),
+      rotulo('Semáforos', chipsLugar('semaforos', { si: 'Sí', no: 'No' }), '(vehiculares y peatonales)'),
+      siLugar(rotulo('Funcionamiento', chipsLugar('semaforosEstado', ESTADOS_SEMAFORO)), (l) => l.semaforos === 'si'),
+      rotulo('Señalización', chipsLugar('senalizacion', { si: 'Sí', no: 'No' }), '(Anexo L, Ley 24.449)'),
+      siLugar(rotulo('¿Cuál?', chipsLugar('senales', SENALES, { multi: true }), '(opcional)'), (l) => l.senalizacion === 'si'),
+      siLugar(textoLugar('velocidadMax', 'Velocidad máxima señalizada (km/h)', { placeholder: 'Ej.: 40' }), (l) => l.senalizacion === 'si' && l.senales.includes('velocidad'))),
+    bloque('📝 Observaciones del lugar',
+      textoLugar('obs', 'Observaciones', { area: true, placeholder: 'Otras circunstancias del lugar de interés pericial' })),
+  );
+  $('#formLugar [data-lugar="velocidadMax"]').inputMode = 'numeric';
+  for (const c of condicionalesLugar) c.nodo.hidden = !c.visible(lugar());
+}
+$('#btnLugarSiguiente').addEventListener('click', () => irArea(0));
+
 // ---------------------------------------------------------------------------
 // Cierre del hecho: control, daños por área, cotejo, acta y exportación
 // ---------------------------------------------------------------------------
@@ -721,19 +894,21 @@ $('#inImportar').addEventListener('change', async (e) => {
 // ---------------------------------------------------------------------------
 // Hechos: número de acta e historial
 // ---------------------------------------------------------------------------
-const hechoTieneDatos = (h) => h.vehiculos.some((v) => v.danos.length || Object.values(v.datos).some(Boolean) || Object.keys(v.evidencias || {}).length);
+const hechoTieneDatos = (h) => !lugarSinDatos(h.lugar) || h.vehiculos.some((v) => v.danos.length || Object.values(v.datos).some(Boolean) || Object.keys(v.evidencias || {}).length);
 
 function abrirHecho(nuevo) {
   if (hechoTieneDatos(hecho)) guardarEnHistorial(hecho);
   hecho = nuevo;
   modoCierre = false;
-  document.body.classList.remove('modo-cierre');
+  modoLugar = false;
+  document.body.classList.remove('modo-cierre', 'modo-lugar');
   guardar();
   cerrarPieza();
   renderTodo();
   renderHistorial();
   cargarModelo();
-  mostrarTab(tabInicial());
+  if (hechoEnBlanco()) irLugar();
+  else mostrarTab(tabInicial());
 }
 
 function renderHistorial() {
@@ -780,7 +955,7 @@ $('#btnNuevoHecho').addEventListener('click', () => {
   nuevo.prefs = prefs;
   abrirHecho(nuevo);
   $('#modalHechos').close();
-  toast('Hecho nuevo: empezá por el Área A');
+  toast('Hecho nuevo: empezá por el Lugar del hecho');
 });
 
 // ---------------------------------------------------------------------------
@@ -1110,6 +1285,7 @@ function mostrarTab(nombre) {
   document.querySelectorAll('#pestanasArea button').forEach((b) => b.classList.toggle('activa', b.dataset.tab === nombre));
   document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('oculto', t.id !== `tab-${nombre}`));
   if (nombre === 'cierre') renderCierre();
+  if (nombre === 'lugar') renderLugar();
 }
 document.querySelectorAll('#pestanasArea button').forEach((b) => b.addEventListener('click', () => mostrarTab(b.dataset.tab)));
 
@@ -1130,7 +1306,8 @@ function renderTodo() {
 }
 
 renderTodo();
-mostrarTab(tabInicial());
+if (hechoEnBlanco()) irLugar();
+else mostrarTab(tabInicial());
 cargarModelo();
 
 // Primer uso: registro → bienvenida. Después: novedades si hay versión nueva.
@@ -1151,7 +1328,7 @@ try {
 
 
 // Acceso para pruebas automatizadas
-window.__apv = { get hecho() { return hecho; }, elegirPieza, visor, irCierre, irArea, mostrarBienvenida };
+window.__apv = { get hecho() { return hecho; }, elegirPieza, visor, irCierre, irArea, irLugar, mostrarBienvenida };
 window.__sgvialLista = true;
 // Arrancó bien: se quita un aviso de "tardando" y se permite una nueva auto-reparación en el futuro
 (() => {

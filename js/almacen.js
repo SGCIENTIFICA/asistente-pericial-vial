@@ -1,6 +1,7 @@
 // Guarda el hecho en curso en el propio teléfono (no se envía a ningún servidor).
 
 import { VEHICULOS } from './data/vehiculos.js';
+import { lugarVacio, sanearLugar } from './data/lugar.js';
 
 const CLAVE = 'apv.hecho.v1';
 
@@ -11,6 +12,8 @@ function normalizar(h) {
   delete h.prefs.incluirTipo;
   h.id ??= nuevoId();
   h.numeroActa ??= '';
+  // Lugar del hecho (desde la versión 1.3.0): se completan los campos que falten
+  h.lugar = sanearLugar(h.lugar);
   // Versiones anteriores guardaban las evidencias a nivel del hecho: pasan al Área A
   if (h.evidencias && h.vehiculos[0] && !h.vehiculos[0].evidencias) {
     h.vehiculos[0].evidencias = h.evidencias;
@@ -41,6 +44,7 @@ export function hechoVacio() {
     id: nuevoId(),
     numeroActa: '',
     creado: new Date().toISOString(),
+    lugar: lugarVacio(),
     vehiculos: [vehiculoVacio('A')],
     activo: 0,
     prefs: { mayusculas: true, refAuto: true, tipoColision: 'determinar' },

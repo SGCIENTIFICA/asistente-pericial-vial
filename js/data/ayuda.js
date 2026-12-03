@@ -1,6 +1,6 @@
 // Textos de bienvenida, preguntas frecuentes y novedades de SGVial.
 
-export const VERSION_APP = '1.2.0';
+export const VERSION_APP = '1.3.0';
 export const URL_APP = 'https://prismaseguridarg-beep.github.io/asistente-pericial-vial/';
 
 /** Pantallas de bienvenida: qué hace cada parte de la app, a grandes rasgos. */
@@ -10,6 +10,11 @@ export const BIENVENIDA = [
     titulo: 'Bienvenido a SGVial',
     texto: 'Sistema Guía Vial: una ayuda memoria para describir los daños de los vehículos en un hecho de tránsito, con la terminología y la sectorización del Acta A.R.A. (Instructivo de Actuación — Accidentología Vial).',
     nota: 'Es una herramienta de apoyo: no reemplaza el criterio del perito.',
+  },
+  {
+    icono: '📍',
+    titulo: 'Lugar del hecho',
+    texto: 'Cada hecho empieza por el LUGAR (hoja de datos generales del acta): tipo de vía, altura o intersección, ubicación por GPS, clima, iluminación, preservación y la calzada —tipo, estado y si está seca, húmeda o mojada— con dibujos para elegir. Lo encontrás siempre en el botón 📍 Lugar.',
   },
   {
     icono: '🚗',
@@ -42,6 +47,7 @@ export const BIENVENIDA = [
 /** Preguntas frecuentes. */
 export const FAQ = [
   ['¿Qué hoja del Acta A.R.A. estoy completando?', 'La hoja "Individualización de los vehículos intervinientes, ocupantes e indicios relacionados" (una por área): el Factor Vehicular —con la grilla "Ubicación y sentido del impacto" y las observaciones de daños— y el Factor Ambiental. Al final, "Consideraciones accidentológicas" con el tipo de colisión.'],
+  ['¿Qué cargo en "📍 Lugar"?', 'Los datos de "Del lugar del hecho" del acta: vía (calle, avenida, autopista, ruta u otros), altura o km, intersección, geolocalización (botón GPS), clima, iluminación, preservación, estado y tipo de calzada, reductor de velocidad, semáforos y señalización. Si la calzada está seca, húmeda o con agua y sus particularidades (baches, obras…) van a "Observaciones", como pide el Instructivo.'],
   ['¿Cómo sé qué sector marcar?', 'No hace falta: lo calcula la app según el punto que tocás. En el frente y la cola divide el ancho en tercios (excéntrico izquierdo · concéntrico · excéntrico derecho); en los laterales y el techo, el largo en tercios (sector inicial · medio · terminal). Si no coincide con lo que ves, lo corregís en la solapa de la pieza.'],
   ['¿Cómo determino el sentido de la deformación?', 'Mirá hacia dónde quedó empujado el material, tomando como referencia la posición del conductor. La app lo sugiere según la zona y tenés la guía ilustrada "¿Cómo lo determino?". Si la deformación es diagonal, marcá dos sentidos.'],
   ['¿Qué origen le pongo al daño?', 'Casi siempre "Impacto principal" (el primer contacto). "Otros orígenes" sirve para separar lo que no corresponde: secundario, inducido, por remoción (rescate), por acarreo (grúa) o preexistente (óxido, suciedad). La guía "¿Cómo lo determino?" explica qué indicios mirar.'],
@@ -60,6 +66,15 @@ export const FAQ = [
 
 /** Novedades por versión (la más reciente primero). */
 export const NOVEDADES = [
+  {
+    version: '1.3.0',
+    fecha: '03/12/2026',
+    cambios: [
+      '📍 Nueva solapa "Lugar del hecho", antes de los vehículos: tipo de vía, altura, intersección, ubicación por GPS, clima, iluminación y preservación.',
+      'Calzada con dibujos: tipo (asfalto, hormigón, adoquinado, empedrado, ripio, mejorado, tierra), seca / húmeda / mojada / con agua, y lo que haya sobre ella (barro, aceite, arena, hielo).',
+      'Reductores de velocidad, semáforos y señalización (Anexo L, Ley 24.449). Todo sale en el texto del acta como "LUGAR DEL HECHO".',
+    ],
+  },
   {
     version: '1.2.0',
     fecha: '03/12/2026',
